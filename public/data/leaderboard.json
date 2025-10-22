@@ -1,98 +1,20 @@
 [
   {
-    "player": "Darth_Revan",
-    "tier": "Gold",
-    "points": 42,
-    "wins": 10,
-    "losses": 2,
-    "sos": 0.63
-  },
-  {
-    "player": "Hat_Without_Head",
-    "tier": "Silver",
-    "points": 30,
-    "wins": 8,
-    "losses": 5,
-    "sos": 0.55
-  },
-  {
-    "player": "Player3",
-    "tier": "Bronze",
-    "points": 28,
-    "wins": 7,
-    "losses": 4,
-    "sos": 0.52
-  },
-  {
-    "player": "Player4",
-    "tier": "Gold",
-    "points": 25,
-    "wins": 6,
-    "losses": 3,
-    "sos": 0.48
-  },
-  {
-    "player": "Player5",
-    "tier": "Silver",
-    "points": 22,
-    "wins": 5,
-    "losses": 4,
-    "sos": 0.45
-  },
-  {
-    "player": "Player6",
-    "tier": "Bronze",
-    "points": 20,
-    "wins": 4,
-    "losses": 3,
-    "sos": 0.42
-  },
-  {
-    "player": "Player7",
-    "tier": "Gold",
-    "points": 18,
-    "wins": 4,
-    "losses": 5,
-    "sos": 0.40
-  },
-  {
-    "player": "Player8",
-    "tier": "Silver",
-    "points": 15,
-    "wins": 3,
-    "losses": 4,
-    "sos": 0.38
-  },
-  {
-    "player": "Player9",
-    "tier": "Bronze",
-    "points": 12,
-    "wins": 2,
-    "losses": 3,
-    "sos": 0.35
-  },
-  {
-    "player": "Player10",
-    "tier": "Gold",
-    "points": 10,
-    "wins": 2,
-    "losses": 5,
-    "sos": 0.32
-  },
-  {
-    "player": "Player11",
-    "tier": "Silver",
-    "points": 8,
+    "player": "Blodir",
+    "points": 404.46,
     "wins": 1,
-    "losses": 3,
-    "sos": 0.30
+    "losses": 0,
+    "sos": 0.0,
+    "tier": "Diamond",
+    "icon": "♦"
   },
   {
-    "player": "Player12",
-    "tier": "Bronze",
-    "points": 5,
-    "wins": 1,
-    "losses": 4,
-    "sos": 0.28
+    "player": "Saemakute",
+    "points": 400.0,
+    "wins": 0,
+    "losses": 1,
+    "sos": 0.0,
+    "tier": "Diamond",
+    "icon": "♦"
   }
 ]

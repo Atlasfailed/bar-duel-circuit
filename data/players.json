@@ -1,0 +1,45 @@
+{
+  "Blodir": {
+    "player": "Blodir",
+    "score": 404.46,
+    "wins": 1,
+    "losses": 0,
+    "best_defeated_mu": 34.59,
+    "matches": [
+      {
+        "ts": "2025-10-21T15:37:05.000Z",
+        "type": "bo3_win",
+        "opp": "Saemakute",
+        "winner_mu": 60.68,
+        "loser_mu": 34.59,
+        "gain": 4.4590000000000005,
+        "ids": [
+          "a1a8f76845f0e4a77938f9cce4439eb5",
+          "e3a5f76894e377a5eb85fd4f7cca19bb",
+          "aca3f76826ec784b669d7488f7fa6398"
+        ]
+      }
+    ]
+  },
+  "Saemakute": {
+    "player": "Saemakute",
+    "score": 400.0,
+    "wins": 0,
+    "losses": 1,
+    "best_defeated_mu": null,
+    "matches": [
+      {
+        "ts": "2025-10-21T15:37:05.000Z",
+        "type": "bo3_loss",
+        "opp": "Blodir",
+        "winner_mu": 60.68,
+        "loser_mu": 34.59,
+        "ids": [
+          "a1a8f76845f0e4a77938f9cce4439eb5",
+          "e3a5f76894e377a5eb85fd4f7cca19bb",
+          "aca3f76826ec784b669d7488f7fa6398"
+        ]
+      }
+    ]
+  }
+}
