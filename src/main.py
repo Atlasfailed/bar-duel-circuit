@@ -1,5 +1,5 @@
 # ── Simple /submit: comma-separated replays, Bo3 validation, dedupe ────────────
-import os, json, re, aiohttp, asyncio, base64, urllib.parse, time
+import os, json, re, aiohttp, asyncio, base64, urllib.parse, time, math
 from datetime import timedelta
 from typing import Any, Dict, List, Optional, Tuple
 from discord import app_commands
@@ -10,6 +10,14 @@ load_dotenv()
 
 REPLAY_URL_RE = re.compile(r"https?://api\.bar-rts\.com/replays/([A-Za-z0-9]+)$")
 SUBMISSION_INDEX_PATH = os.getenv("SUBMISSION_INDEX_PATH", "data/submissions_index.json")
+
+# Leaderboard configuration
+LEADERBOARD_URL = os.getenv("LEADERBOARD_URL", "").strip()  # e.g. https://raw.githubusercontent.com/you/repo/main/public/data/leaderboard.json
+LEADERBOARD_LOCAL = os.getenv("LEADERBOARD_LOCAL", "public/data/leaderboard.json")
+
+# Simple in-memory cache to avoid hitting GitHub every time
+_LEADERBOARD_CACHE: Dict[str, Any] = {"data": None, "ts": 0}
+_CACHE_TTL = 30  # seconds
 
 # Ensure index folder exists
 os.makedirs(os.path.dirname(SUBMISSION_INDEX_PATH) or ".", exist_ok=True)
@@ -401,6 +409,124 @@ async def submit(interaction: discord.Interaction, replays: str):
     lines.append("")
     lines.append(f"**Submission PR:** {pr_url}")
     await interaction.followup.send("\n".join(lines), ephemeral=True)
+
+
+# ── /leaderboard (embeds + pagination, optional tier filter) ───────────────────
+
+async def load_leaderboard() -> List[Dict[str, Any]]:
+    import time
+    now = time.time()
+    if _LEADERBOARD_CACHE["data"] is not None and now - _LEADERBOARD_CACHE["ts"] < _CACHE_TTL:
+        return _LEADERBOARD_CACHE["data"]
+
+    data: List[Dict[str, Any]] = []
+    # Prefer URL if provided
+    if LEADERBOARD_URL:
+        async with aiohttp.ClientSession() as s:
+            async with s.get(LEADERBOARD_URL, timeout=10) as r:
+                if r.status != 200:
+                    raise RuntimeError(f"Failed to fetch leaderboard (HTTP {r.status})")
+                data = await r.json()
+    else:
+        with open(LEADERBOARD_LOCAL, "r", encoding="utf-8") as f:
+            data = json.load(f)
+
+    # Ensure consistent sort: points desc, SoS desc, wins desc
+    data = sorted(data, key=lambda x: (x.get("points", 0), x.get("sos", 0), x.get("wins", 0)), reverse=True)
+    _LEADERBOARD_CACHE["data"] = data
+    _LEADERBOARD_CACHE["ts"] = now
+    return data
+
+def _podium_lines(rows: List[Dict[str, Any]]) -> List[str]:
+    medals = ["🥇", "🥈", "🥉"]
+    out = []
+    for i, row in enumerate(rows[:3]):
+        out.append(f"{medals[i]} **{row['player']}** — {row.get('points',0)} pts  ·  W/L {row.get('wins',0)}/{row.get('losses',0)}  ·  SoS {row.get('sos',0):.2f}  ·  {row.get('tier','')}")
+    return out
+
+def _rank_line(idx: int, row: Dict[str, Any]) -> str:
+    # idx is 0-based; display rank is idx+1
+    return f"**{idx+1:>2}.** {row['player']} — {row.get('points',0)} pts | W/L {row.get('wins',0)}/{row.get('losses',0)} | SoS {row.get('sos',0):.2f} | {row.get('tier','')}"
+
+def _slice_pages(rows: List[Dict[str, Any]], page: int, page_size: int) -> List[Dict[str, Any]]:
+    start = page * page_size
+    end = start + page_size
+    return rows[start:end]
+
+class LBView(discord.ui.View):
+    def __init__(self, pages: List[discord.Embed], *, timeout: int = 120):
+        super().__init__(timeout=timeout)
+        self.pages = pages
+        self.idx = 0
+        self.total = len(pages)
+        # Disable prev at start
+        self.children[0].disabled = True  # type: ignore
+        if self.total <= 1:
+            self.children[1].disabled = True  # type: ignore
+
+    @discord.ui.button(label="Prev", style=discord.ButtonStyle.secondary)
+    async def prev(self, interaction: discord.Interaction, button: discord.ui.Button):
+        if self.idx <= 0: return
+        self.idx -= 1
+        # Update buttons
+        self.children[0].disabled = (self.idx == 0)             # type: ignore
+        self.children[1].disabled = (self.idx == self.total-1)  # type: ignore
+        await interaction.response.edit_message(embed=self.pages[self.idx], view=self)
+
+    @discord.ui.button(label="Next", style=discord.ButtonStyle.primary)
+    async def next(self, interaction: discord.Interaction, button: discord.ui.Button):
+        if self.idx >= self.total - 1: return
+        self.idx += 1
+        self.children[0].disabled = (self.idx == 0)             # type: ignore
+        self.children[1].disabled = (self.idx == self.total-1)  # type: ignore
+        await interaction.response.edit_message(embed=self.pages[self.idx], view=self)
+
+def _make_pages(rows: List[Dict[str, Any]], tier: Optional[str]) -> List[discord.Embed]:
+    filtered = [r for r in rows if (not tier or str(r.get("tier","")).lower() == tier.lower())]
+    if not filtered:
+        embed = discord.Embed(title="Leaderboard", description=f"No entries for tier: {tier}" if tier else "No entries.")
+        return [embed]
+
+    # page 0: podium + top-10
+    top10 = filtered[:10]
+    podium = _podium_lines(filtered)
+    rest = [ _rank_line(i, r) for i, r in enumerate(top10[3:], start=3) ]
+    desc = ""
+    if podium: desc += "\n".join(podium) + "\n\n"
+    if rest:   desc += "\n".join(rest)
+    title = f"Leaderboard ({tier})" if tier else "Leaderboard"
+    p0 = discord.Embed(title=title, description=desc)
+    p0.set_footer(text=f"Total players: {len(filtered)}")
+
+    pages = [p0]
+
+    # additional pages: 15 per page starting from rank 11
+    page_size = 15
+    remaining = filtered[10:]
+    total_pages = math.ceil(len(remaining) / page_size)
+    for pi in range(total_pages):
+        chunk = _slice_pages(remaining, pi, page_size)
+        lines = [ _rank_line(i+10, r) for i, r in enumerate(chunk) ]
+        emb = discord.Embed(title=title, description="\n".join(lines))
+        emb.set_footer(text=f"Page {pi+2}/{total_pages+1} • Total players: {len(filtered)}")
+        pages.append(emb)
+    return pages
+
+@tree.command(name="leaderboard", description="Show the event leaderboard (with pagination)")
+@app_commands.describe(
+    tier="Optional tier filter (e.g. Bronze, Silver, Gold, Platinum, Diamond)",
+    public="Set true to post publicly; default shows only to you"
+)
+async def leaderboard(interaction: discord.Interaction, tier: Optional[str] = None, public: Optional[bool] = False):
+    await interaction.response.defer(ephemeral=not public)
+    try:
+        rows = await load_leaderboard()
+    except Exception as e:
+        return await interaction.followup.send(f"❌ Could not load leaderboard: {type(e).__name__}: {e}", ephemeral=not public)
+
+    pages = _make_pages(rows, tier)
+    view = LBView(pages)
+    await interaction.followup.send(embed=pages[0], view=view, ephemeral=not public)
 
 
 if __name__ == "__main__":
