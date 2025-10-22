@@ -49,18 +49,22 @@
         let hasRenderedLeaderboard = false;
 
         async function loadLeaderboard() {
+            console.log('loadLeaderboard() called');
             const leaderboardEl = document.getElementById('leaderboard');
             if (leaderboardEl && !hasRenderedLeaderboard) {
                 leaderboardEl.innerHTML = '<div class="loading">🎯 Loading leaderboard...</div>';
             }
 
             try {
-                const response = await fetch(\`\${LEADERBOARD_URL}?t=\${Date.now()}\`);
+                console.log('Fetching:', LEADERBOARD_URL);
+                const response = await fetch(`${LEADERBOARD_URL}?t=${Date.now()}`);
+                console.log('Response:', response.status, response.statusText);
                 if (!response.ok) {
-                    throw new Error(\`HTTP \${response.status}: \${response.statusText}\`);
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
                 }
 
                 const data = await response.json();
+                console.log('Data loaded:', data.length, 'players');
                 displayLeaderboard(data);
                 updateStats(data);
             } catch (error) {
@@ -69,13 +73,13 @@
                     return;
                 }
 
-                leaderboardEl.innerHTML = \`
+                leaderboardEl.innerHTML = `
                     <div class="error">
                         <h3>❌ Failed to load leaderboard</h3>
-                        <p>\${escapeHtml(error.message)}</p>
+                        <p>${escapeHtml(error.message)}</p>
                         <button class="retry-button" type="button">🔄 Retry</button>
                     </div>
-                \`;
+                `;
 
                 const retryButton = leaderboardEl.querySelector('.retry-button');
                 if (retryButton) {
@@ -114,12 +118,12 @@
                 }
 
                 const safeTier = tier || 'Bronze';
-                const tierClass = \`tier-\${safeTier.toLowerCase()}\`;
-                const tierHeading = \`\${getTierIcon(safeTier)} \${escapeHtml(safeTier)} Tier\`;
-                let sectionHtml = \`<tbody data-tier="\${escapeHtml(safeTier)}">
-                    <tr class="tier-heading \${tierClass}">
-                        <td colspan="7">\${tierHeading}</td>
-                    </tr>\`;
+                const tierClass = `tier-${safeTier.toLowerCase()}`;
+                const tierHeading = `${getTierIcon(safeTier)} ${escapeHtml(safeTier)} Tier`;
+                let sectionHtml = `<tbody data-tier="${escapeHtml(safeTier)}">
+                    <tr class="tier-heading ${tierClass}">
+                        <td colspan="7">${tierHeading}</td>
+                    </tr>`;
 
                 group.forEach(player => {
                     const wins = Number.isFinite(player.wins) ? player.wins : Number(player.wins) || 0;
@@ -142,34 +146,34 @@
                         metaParts.push(escapeHtml(player.country));
                     }
 
-                    const metaHtml = metaParts.length ? \`<span class="player-meta">\${metaParts.join(' &bull; ')}</span>\` : '';
+                    const metaHtml = metaParts.length ? `<span class="player-meta">${metaParts.join(' &bull; ')}</span>` : '';
 
-                    sectionHtml += \`
-                        <tr class="player-row \${tierClass}">
-                            <td class="rank">#\${player.globalRank}</td>
+                    sectionHtml += `
+                        <tr class="player-row ${tierClass}">
+                            <td class="rank">#${player.globalRank}</td>
                             <td>
-                                <span class="player-name">\${playerName}</span>
-                                \${metaHtml}
+                                <span class="player-name">${playerName}</span>
+                                ${metaHtml}
                             </td>
                             <td class="tier-cell">
                                 <span class="tier-chip">
-                                    <span class="tier-icon">\${tierIcon}</span>
-                                    <span>\${escapeHtml(safeTier)}</span>
+                                    <span class="tier-icon">${tierIcon}</span>
+                                    <span>${escapeHtml(safeTier)}</span>
                                 </span>
                             </td>
-                            <td class="points">\${pointsDisplay}</td>
-                            <td class="record">\${wins}W-\${losses}L</td>
-                            <td class="win-rate">\${winRate}%</td>
-                            <td class="sos">\${sosDisplay}</td>
+                            <td class="points">${pointsDisplay}</td>
+                            <td class="record">${wins}W-${losses}L</td>
+                            <td class="win-rate">${winRate}%</td>
+                            <td class="sos">${sosDisplay}</td>
                         </tr>
-                    \`;
+                    `;
                 });
 
                 sectionHtml += '</tbody>';
                 return sectionHtml;
             };
 
-            let tableHtml = \`
+            let tableHtml = `
                 <table aria-describedby="leaderboardTitle">
                     <thead>
                         <tr>
@@ -182,7 +186,7 @@
                             <th scope="col">SoS</th>
                         </tr>
                     </thead>
-            \`;
+            `;
 
             const renderedTiers = new Set();
 
