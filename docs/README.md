@@ -35,4 +35,4 @@ Players are automatically sorted by points and displayed with their:
 
 ---
 
-*Powered by GitHub Pages | Auto-updated from tournament data*
+*Powered by GitHub Pages | Auto-updated from tournament data*# GitHub Pages Deployment Wed Oct 22 23:23:25 CEST 2025
