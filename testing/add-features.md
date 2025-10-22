@@ -1,0 +1,1 @@
+easily configurable bot for tournaments: change team size, how old the replay are allowed to be, how much time there can be between replays, to which thread the bot updates

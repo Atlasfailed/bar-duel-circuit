@@ -19,6 +19,10 @@ LEADERBOARD_LOCAL = os.getenv("LEADERBOARD_LOCAL", "public/data/leaderboard.json
 LEADERBOARD_CHANNEL_ID = os.getenv("LEADERBOARD_CHANNEL_ID", "").strip()
 LEADERBOARD_MESSAGE_ID = os.getenv("LEADERBOARD_MESSAGE_ID", "").strip()
 
+# League threads configuration
+LEAGUE_THREADS_CHANNEL_ID = os.getenv("LEAGUE_THREADS_CHANNEL_ID", "").strip()
+LEAGUE_THREAD_IDS = os.getenv("LEAGUE_THREAD_IDS", "").strip()  # Format: Bronze:1234567890,Silver:2345678901
+
 # Simple in-memory cache to avoid hitting GitHub every time
 _LEADERBOARD_CACHE: Dict[str, Any] = {"data": None, "ts": 0}
 _CACHE_TTL = 30  # seconds
@@ -420,6 +424,23 @@ async def submit(interaction: discord.Interaction, replays: str):
     except Exception as e:
         # Don't fail the submission if leaderboard update fails
         print(f"⚠️ Failed to update persistent leaderboard: {type(e).__name__}: {e}")
+    
+    # Auto-update league threads for the tiers involved in this match
+    try:
+        # Get tiers from the match participants
+        for record in records:
+            for player in record.get("players", []):
+                player_name = player.get("name")
+                # Find this player's tier from leaderboard data
+                leaderboard_data = await load_leaderboard()
+                for lb_entry in leaderboard_data:
+                    if lb_entry.get("player") == player_name:
+                        tier = lb_entry.get("tier")
+                        if tier:
+                            await update_league_thread_leaderboard(tier)
+                        break
+    except Exception as e:
+        print(f"⚠️ Failed to update league threads: {type(e).__name__}: {e}")
 
 
 # ── /leaderboard (embeds + pagination, optional tier filter) ───────────────────
@@ -666,6 +687,191 @@ async def update_leaderboard_command(interaction: discord.Interaction):
         await interaction.followup.send("✅ Persistent leaderboard updated!", ephemeral=True)
     except Exception as e:
         await interaction.followup.send(f"❌ Error updating leaderboard: {type(e).__name__}: {e}", ephemeral=True)
+
+
+# ── League Threads (individual threads per tier/league) ────────────────────────
+
+def _parse_league_thread_ids() -> Dict[str, int]:
+    """Parse the LEAGUE_THREAD_IDS env var into a dict."""
+    if not LEAGUE_THREAD_IDS:
+        return {}
+    
+    thread_map = {}
+    for pair in LEAGUE_THREAD_IDS.split(","):
+        if ":" in pair:
+            tier, thread_id = pair.split(":", 1)
+            try:
+                thread_map[tier.strip()] = int(thread_id.strip())
+            except ValueError:
+                continue
+    return thread_map
+
+async def create_or_get_league_thread(tier: str) -> Optional[discord.Thread]:
+    """Create or get the thread for a specific league tier."""
+    if not LEAGUE_THREADS_CHANNEL_ID:
+        return None
+    
+    try:
+        channel_id = int(LEAGUE_THREADS_CHANNEL_ID)
+        channel = client.get_channel(channel_id)
+        if not channel:
+            print(f"⚠️ League threads channel {channel_id} not found")
+            return None
+        
+        # Check if we already have a thread ID for this tier
+        thread_map = _parse_league_thread_ids()
+        if tier in thread_map:
+            try:
+                thread = channel.get_thread(thread_map[tier])
+                if thread:
+                    return thread
+            except:
+                pass
+        
+        # Create new thread for this tier
+        thread_name = f"🏆 {tier} League"
+        message = await channel.send(f"Creating {tier} league thread...")
+        thread = await message.create_thread(name=thread_name)
+        
+        # Post initial message in the thread
+        initial_embed = discord.Embed(
+            title=f"🏆 {tier} League",
+            description=f"Welcome to the **{tier}** league! This thread will show all matches and rankings for {tier} tier players.\n\nUse `/leaderboard tier:{tier}` to see current standings.",
+            color=_get_tier_color(tier)
+        )
+        await thread.send(embed=initial_embed)
+        
+        print(f"✅ Created new {tier} league thread {thread.id}")
+        print(f"💡 Add this to your .env LEAGUE_THREAD_IDS: {tier}:{thread.id}")
+        
+        return thread
+        
+    except Exception as e:
+        print(f"❌ Error creating league thread for {tier}: {type(e).__name__}: {e}")
+        return None
+
+def _get_tier_color(tier: str) -> int:
+    """Get color for tier embed."""
+    colors = {
+        "Bronze": 0xcd7f32,
+        "Silver": 0xc0c0c0, 
+        "Gold": 0xffd700,
+        "Platinum": 0xe5e4e2,
+        "Diamond": 0xb9f2ff,
+    }
+    return colors.get(tier, 0x00ff00)
+
+async def update_league_thread_leaderboard(tier: str):
+    """Update the leaderboard for a specific league thread."""
+    thread = await create_or_get_league_thread(tier)
+    if not thread:
+        return
+    
+    try:
+        # Load leaderboard data filtered by tier
+        rows = await load_leaderboard()
+        filtered_rows = [r for r in rows if str(r.get("tier", "")).lower() == tier.lower()]
+        
+        if not filtered_rows:
+            return
+        
+        # Create tier-specific embed
+        embed = _create_league_thread_embed(tier, filtered_rows)
+        
+        # Try to find and edit the latest bot message, or send new one
+        async for message in thread.history(limit=50):
+            if message.author == client.user and message.embeds:
+                embed_title = message.embeds[0].title
+                if f"{tier} League Leaderboard" in embed_title:
+                    await message.edit(embed=embed)
+                    print(f"✅ Updated {tier} league thread leaderboard")
+                    return
+        
+        # No existing message found, send new one
+        await thread.send(embed=embed)
+        print(f"✅ Posted new {tier} league leaderboard")
+        
+    except Exception as e:
+        print(f"❌ Error updating {tier} league thread: {type(e).__name__}: {e}")
+
+def _create_league_thread_embed(tier: str, rows: List[Dict[str, Any]]) -> discord.Embed:
+    """Create leaderboard embed for a specific tier."""
+    # Top 10 for this tier
+    top_players = rows[:10]
+    
+    # Podium if we have at least 3 players
+    desc_parts = []
+    if len(top_players) >= 3:
+        podium_lines = _podium_lines(top_players)
+        desc_parts.extend(podium_lines)
+        desc_parts.append("")
+    
+    # Remaining players
+    start_idx = 3 if len(top_players) >= 3 else 0
+    remaining_lines = []
+    for i, row in enumerate(top_players[start_idx:], start=start_idx+1):
+        remaining_lines.append(_rank_line(i-1, row))
+    
+    if remaining_lines:
+        desc_parts.extend(remaining_lines)
+    
+    description = "\n".join(desc_parts) if desc_parts else f"No {tier} players yet!"
+    
+    embed = discord.Embed(
+        title=f"🏆 {tier} League Leaderboard",
+        description=description,
+        color=_get_tier_color(tier)
+    )
+    
+    # Stats
+    total_players = len(rows)
+    total_matches = sum(row.get('wins', 0) + row.get('losses', 0) for row in rows) // 2
+    
+    embed.set_footer(text=f"📊 {total_players} players • {total_matches} matches • Updated: {discord.utils.utcnow().strftime('%Y-%m-%d %H:%M UTC')}")
+    
+    return embed
+
+_create_league_threads_command_kwargs: Dict[str, Any] = {
+    "name": "create_league_threads",
+    "description": "Create individual threads for each league tier"
+}
+if SYNC_GUILD is not None:
+    _create_league_threads_command_kwargs["guild"] = SYNC_GUILD
+
+@tree.command(**_create_league_threads_command_kwargs)
+async def create_league_threads_command(interaction: discord.Interaction):
+    """Command to create threads for all league tiers."""
+    await interaction.response.defer(ephemeral=True)
+    
+    if not LEAGUE_THREADS_CHANNEL_ID:
+        return await interaction.followup.send("❌ No league threads channel configured. Set LEAGUE_THREADS_CHANNEL_ID in .env", ephemeral=True)
+    
+    try:
+        # Get all tiers from current leaderboard data
+        rows = await load_leaderboard()
+        tiers = set(row.get('tier', 'Unknown') for row in rows if row.get('tier'))
+        
+        if not tiers:
+            tiers = {"Bronze", "Silver", "Gold", "Platinum", "Diamond"}  # Default tiers
+        
+        created_threads = []
+        for tier in sorted(tiers):
+            if tier != "Unknown":
+                thread = await create_or_get_league_thread(tier)
+                if thread:
+                    created_threads.append(f"{tier}: {thread.mention}")
+                    # Update the leaderboard in the thread
+                    await update_league_thread_leaderboard(tier)
+        
+        if created_threads:
+            response = "✅ League threads created/updated:\n" + "\n".join(created_threads)
+        else:
+            response = "❌ No league threads were created"
+        
+        await interaction.followup.send(response, ephemeral=True)
+        
+    except Exception as e:
+        await interaction.followup.send(f"❌ Error creating league threads: {type(e).__name__}: {e}", ephemeral=True)
 
 
 if __name__ == "__main__":
