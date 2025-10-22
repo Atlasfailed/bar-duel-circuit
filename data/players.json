@@ -41,5 +41,175 @@
         ]
       }
     ]
+  },
+  "Legend1122": {
+    "player": "Legend1122",
+    "score": 215.757,
+    "wins": 1,
+    "losses": 0,
+    "best_defeated_mu": 15.19,
+    "matches": [
+      {
+        "ts": "2025-07-01T21:39:52.000Z",
+        "type": "bo3_win",
+        "opp": "runforeal",
+        "winner_mu": 15.76,
+        "loser_mu": 15.19,
+        "gain": 15.757085,
+        "ids": [
+          "d0a963681020024c712e6b79368841ff",
+          "61c663688d284f254e77c83de97a7a51",
+          "a8556468c9a0e72b549e144b4a46bfb3"
+        ]
+      }
+    ]
+  },
+  "runforeal": {
+    "player": "runforeal",
+    "score": 200.0,
+    "wins": 0,
+    "losses": 1,
+    "best_defeated_mu": null,
+    "matches": [
+      {
+        "ts": "2025-07-01T21:39:52.000Z",
+        "type": "bo3_loss",
+        "opp": "Legend1122",
+        "winner_mu": 15.76,
+        "loser_mu": 15.19,
+        "ids": [
+          "d0a963681020024c712e6b79368841ff",
+          "61c663688d284f254e77c83de97a7a51",
+          "a8556468c9a0e72b549e144b4a46bfb3"
+        ]
+      }
+    ]
+  },
+  "FailedLight": {
+    "player": "FailedLight",
+    "score": 214.083,
+    "wins": 1,
+    "losses": 0,
+    "best_defeated_mu": 14.8,
+    "matches": [
+      {
+        "ts": "2025-05-10T04:27:01.000Z",
+        "type": "bo3_win",
+        "opp": "DocStudios",
+        "winner_mu": 17.12,
+        "loser_mu": 14.8,
+        "gain": 14.083200000000001,
+        "ids": [
+          "9b001768e1e004286a06b7de3bea6fce",
+          "a62f1d681b55ac6c3e5884af42ae1a40",
+          "95d51e68ef4c1ba09cc188f6891fb759"
+        ]
+      }
+    ]
+  },
+  "DocStudios": {
+    "player": "DocStudios",
+    "score": 200.0,
+    "wins": 0,
+    "losses": 1,
+    "best_defeated_mu": null,
+    "matches": [
+      {
+        "ts": "2025-05-10T04:27:01.000Z",
+        "type": "bo3_loss",
+        "opp": "FailedLight",
+        "winner_mu": 17.12,
+        "loser_mu": 14.8,
+        "ids": [
+          "9b001768e1e004286a06b7de3bea6fce",
+          "a62f1d681b55ac6c3e5884af42ae1a40",
+          "95d51e68ef4c1ba09cc188f6891fb759"
+        ]
+      }
+    ]
+  },
+  "LastBlast": {
+    "player": "LastBlast",
+    "score": 222.83,
+    "wins": 1,
+    "losses": 0,
+    "best_defeated_mu": 21.83,
+    "matches": [
+      {
+        "ts": "2025-04-29T23:49:25.000Z",
+        "type": "bo3_win",
+        "opp": "SomeTenRandom",
+        "winner_mu": 12.52,
+        "loser_mu": 21.83,
+        "gain": 22.83,
+        "ids": [
+          "e3c80e682eb0cdde27cf0719805c7327",
+          "32fa0e686234ae8ca75de8e4283ecda1",
+          "856511682594357d5fa41809bf9dcc78"
+        ]
+      }
+    ]
+  },
+  "SomeTenRandom": {
+    "player": "SomeTenRandom",
+    "score": 300.0,
+    "wins": 0,
+    "losses": 1,
+    "best_defeated_mu": null,
+    "matches": [
+      {
+        "ts": "2025-04-29T23:49:25.000Z",
+        "type": "bo3_loss",
+        "opp": "LastBlast",
+        "winner_mu": 12.52,
+        "loser_mu": 21.83,
+        "ids": [
+          "e3c80e682eb0cdde27cf0719805c7327",
+          "32fa0e686234ae8ca75de8e4283ecda1",
+          "856511682594357d5fa41809bf9dcc78"
+        ]
+      }
+    ]
+  },
+  "luca234": {
+    "player": "luca234",
+    "score": 217.67,
+    "wins": 1,
+    "losses": 0,
+    "best_defeated_mu": 16.67,
+    "matches": [
+      {
+        "ts": "2025-05-02T06:20:25.000Z",
+        "type": "bo3_win",
+        "opp": "jel523",
+        "winner_mu": 16.67,
+        "loser_mu": 16.67,
+        "gain": 17.67,
+        "ids": [
+          "abc713686b5552dc09568b8d2b83e26e",
+          "2964146806f0d15134816eab79e66eda"
+        ]
+      }
+    ]
+  },
+  "jel523": {
+    "player": "jel523",
+    "score": 200.0,
+    "wins": 0,
+    "losses": 1,
+    "best_defeated_mu": null,
+    "matches": [
+      {
+        "ts": "2025-05-02T06:20:25.000Z",
+        "type": "bo3_loss",
+        "opp": "luca234",
+        "winner_mu": 16.67,
+        "loser_mu": 16.67,
+        "ids": [
+          "abc713686b5552dc09568b8d2b83e26e",
+          "2964146806f0d15134816eab79e66eda"
+        ]
+      }
+    ]
   }
 }
