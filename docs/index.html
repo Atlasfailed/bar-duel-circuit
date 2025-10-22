@@ -4,366 +4,251 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BAR League Leaderboard</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            padding: 20px;
-        }
-
-        .container {
-            max-width: 1000px;
-            margin: 0 auto;
-            background: rgba(255, 255, 255, 0.95);
-            border-radius: 15px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
-            overflow: hidden;
-        }
-
-        .header {
-            background: linear-gradient(135deg, #2c3e50, #3498db);
-            color: white;
-            text-align: center;
-            padding: 30px 20px;
-        }
-
-        .header h1 {
-            font-size: 2.5em;
-            margin-bottom: 10px;
-            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
-        }
-
-        .header p {
-            font-size: 1.1em;
-            opacity: 0.9;
-        }
-
-        .stats {
-            display: flex;
-            justify-content: center;
-            gap: 40px;
-            padding: 20px;
-            background: rgba(52, 152, 219, 0.1);
-            border-bottom: 1px solid rgba(52, 152, 219, 0.2);
-        }
-
-        .stat-item {
-            text-align: center;
-        }
-
-        .stat-number {
-            font-size: 2em;
-            font-weight: bold;
-            color: #2c3e50;
-        }
-
-        .stat-label {
-            font-size: 0.9em;
-            color: #7f8c8d;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        .leaderboard {
-            padding: 0;
-        }
-
-        .tier-section {
-            margin: 0;
-        }
-
-        .tier-header {
-            padding: 15px 25px;
-            font-size: 1.3em;
-            font-weight: bold;
-            text-align: center;
-            color: white;
-            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
-        }
-
-        /* Tier-specific colors */
-        .tier-Master { background: linear-gradient(135deg, #FFD700, #FFA500); }
-        .tier-Diamond { background: linear-gradient(135deg, #B9F2FF, #66D9EF); }
-        .tier-Platinum { background: linear-gradient(135deg, #E5E4E2, #C0C0C0); }
-        .tier-Gold { background: linear-gradient(135deg, #FFD700, #FFED4A); }
-        .tier-Silver { background: linear-gradient(135deg, #C0C0C0, #A8A8A8); }
-        .tier-Bronze { background: linear-gradient(135deg, #CD7F32, #B87333); }
-
-        .tier-players {
-            background: rgba(255, 255, 255, 0.05);
-        }
-
-        .player-row {
-            display: flex;
-            align-items: center;
-            padding: 15px 25px;
-            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
-            transition: background-color 0.2s ease;
-        }
-
-        .player-row:hover {
-            background: rgba(52, 152, 219, 0.1);
-        }
-
-        .player-row:last-child {
-            border-bottom: none;
-        }
-
-        .rank {
-            font-size: 1.5em;
-            font-weight: bold;
-            color: #2c3e50;
-            min-width: 60px;
-            text-align: center;
-        }
-
-        .tier-icon {
-            font-size: 1.5em;
-            margin: 0 15px;
-            min-width: 30px;
-            text-align: center;
-        }
-
-        .player-info {
-            flex: 1;
-        }
-
-        .player-name {
-            font-size: 1.2em;
-            font-weight: bold;
-            color: #2c3e50;
-            margin-bottom: 3px;
-        }
-
-        .player-stats {
-            display: flex;
-            gap: 20px;
-            font-size: 0.9em;
-            color: #7f8c8d;
-        }
-
-        .points {
-            font-size: 1.3em;
-            font-weight: bold;
-            color: #27ae60;
-            min-width: 80px;
-            text-align: right;
-        }
-
-        .loading {
-            text-align: center;
-            padding: 50px;
-            font-size: 1.2em;
-            color: #7f8c8d;
-        }
-
-        .error {
-            text-align: center;
-            padding: 50px;
-            color: #e74c3c;
-            background: rgba(231, 76, 60, 0.1);
-            margin: 20px;
-            border-radius: 10px;
-        }
-
-        .last-updated {
-            text-align: center;
-            padding: 20px;
-            font-size: 0.9em;
-            color: #7f8c8d;
-            background: rgba(0, 0, 0, 0.02);
-            border-top: 1px solid rgba(0, 0, 0, 0.05);
-        }
-
-        /* Responsive design */
-        @media (max-width: 768px) {
-            .header h1 {
-                font-size: 2em;
-            }
-            
-            .stats {
-                flex-direction: column;
-                gap: 20px;
-            }
-            
-            .player-row {
-                padding: 12px 15px;
-            }
-            
-            .player-stats {
-                flex-direction: column;
-                gap: 5px;
-            }
-            
-            .rank {
-                min-width: 40px;
-                font-size: 1.2em;
-            }
-        }
-    </style>
+    <meta name="description" content="Live standings for the Beyond All Reason League with automatic updates and tiered rankings.">
+    <link rel="stylesheet" href="static/css/styles.css">
 </head>
 <body>
-    <div class="container">
-        <div class="header">
-            <h1>🚀 BAR League Leaderboard</h1>
-            <p>Beyond All Reason Tournament Rankings</p>
+    <main class="container">
+        <h1 id="leaderboardTitle">🚀 BAR League Leaderboard</h1>
+        <div class="header-status">
+            Live standings for the Beyond All Reason League. Match submissions sync automatically every five minutes.
         </div>
-        
-        <div class="stats" id="stats">
-            <div class="stat-item">
-                <div class="stat-number" id="total-players">-</div>
-                <div class="stat-label">Players</div>
-            </div>
-            <div class="stat-item">
-                <div class="stat-number" id="total-matches">-</div>
-                <div class="stat-label">Matches</div>
-            </div>
-            <div class="stat-item">
-                <div class="stat-number" id="active-tiers">-</div>
-                <div class="stat-label">Active Tiers</div>
-            </div>
-        </div>
-        
-        <div class="leaderboard" id="leaderboard">
-            <div class="loading">🎯 Loading leaderboard...</div>
-        </div>
-        
-        <div class="last-updated" id="last-updated">
+
+        <section class="summary-stats" id="stats">
+            <article class="summary-card">
+                <span class="summary-number" id="total-players">-</span>
+                <span class="summary-label">Players</span>
+            </article>
+            <article class="summary-card">
+                <span class="summary-number" id="total-matches">-</span>
+                <span class="summary-label">Matches played</span>
+            </article>
+            <article class="summary-card">
+                <span class="summary-number" id="active-tiers">-</span>
+                <span class="summary-label">Active tiers</span>
+            </article>
+        </section>
+
+        <div class="last-updated">
             Last updated: <span id="update-time">-</span>
         </div>
-    </div>
+
+        <div id="leaderboard" class="table-container">
+            <div class="loading">🎯 Loading leaderboard...</div>
+        </div>
+    </main>
+
+    <footer>
+        <img src="static/images/logo.png" alt="BAR League logo" class="footer-logo">
+    </footer>
 
     <script>
         const LEADERBOARD_URL = 'https://raw.githubusercontent.com/gehuybre/bar-league/main/public/data/leaderboard.json';
-        
+        const REFRESH_INTERVAL_MS = 5 * 60 * 1000;
+        const TIER_ORDER = ['Master', 'Diamond', 'Platinum', 'Gold', 'Silver', 'Bronze'];
+        let hasRenderedLeaderboard = false;
+
         async function loadLeaderboard() {
+            const leaderboardEl = document.getElementById('leaderboard');
+            if (leaderboardEl && !hasRenderedLeaderboard) {
+                leaderboardEl.innerHTML = '<div class="loading">🎯 Loading leaderboard...</div>';
+            }
+
             try {
-                const response = await fetch(LEADERBOARD_URL + '?t=' + Date.now()); // Cache bust
+                const response = await fetch(\`\${LEADERBOARD_URL}?t=\${Date.now()}\`);
                 if (!response.ok) {
-                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                    throw new Error(\`HTTP \${response.status}: \${response.statusText}\`);
                 }
-                
+
                 const data = await response.json();
                 displayLeaderboard(data);
                 updateStats(data);
-                
             } catch (error) {
                 console.error('Failed to load leaderboard:', error);
-                document.getElementById('leaderboard').innerHTML = `
+                if (!leaderboardEl) {
+                    return;
+                }
+
+                leaderboardEl.innerHTML = \`
                     <div class="error">
                         <h3>❌ Failed to load leaderboard</h3>
-                        <p>${error.message}</p>
-                        <button onclick="location.reload()" style="margin-top: 15px; padding: 10px 20px; background: #3498db; color: white; border: none; border-radius: 5px; cursor: pointer;">
-                            🔄 Retry
-                        </button>
+                        <p>\${escapeHtml(error.message)}</p>
+                        <button class="retry-button" type="button">🔄 Retry</button>
                     </div>
-                `;
+                \`;
+
+                const retryButton = leaderboardEl.querySelector('.retry-button');
+                if (retryButton) {
+                    retryButton.addEventListener('click', () => {
+                        hasRenderedLeaderboard = false;
+                        loadLeaderboard();
+                    });
+                }
             }
         }
-        
+
         function displayLeaderboard(players) {
-            // Group players by tier
+            const leaderboardEl = document.getElementById('leaderboard');
+            if (!leaderboardEl) {
+                return;
+            }
+
+            if (!Array.isArray(players) || players.length === 0) {
+                leaderboardEl.innerHTML = '<div class="message">📊 No players found</div>';
+                hasRenderedLeaderboard = true;
+                return;
+            }
+
             const tierGroups = {};
-            const tierOrder = ['Master', 'Diamond', 'Platinum', 'Gold', 'Silver', 'Bronze'];
-            
             players.forEach((player, index) => {
                 const tier = player.tier || 'Bronze';
                 if (!tierGroups[tier]) {
                     tierGroups[tier] = [];
                 }
-                tierGroups[tier].push({...player, globalRank: index + 1});
+                tierGroups[tier].push({ ...player, globalRank: index + 1 });
             });
-            
-            let html = '';
-            
-            // Display tiers in order
-            tierOrder.forEach(tier => {
-                if (tierGroups[tier] && tierGroups[tier].length > 0) {
-                    html += `
-                        <div class="tier-section">
-                            <div class="tier-header tier-${tier}">
-                                ${getTierIcon(tier)} ${tier} Tier
-                            </div>
-                            <div class="tier-players">
-                    `;
-                    
-                    tierGroups[tier].forEach(player => {
-                        const winRate = player.wins + player.losses > 0 
-                            ? (player.wins / (player.wins + player.losses) * 100).toFixed(1) 
-                            : '0.0';
-                            
-                        html += `
-                            <div class="player-row">
-                                <div class="rank">#${player.globalRank}</div>
-                                <div class="tier-icon">${player.icon || getTierIcon(player.tier)}</div>
-                                <div class="player-info">
-                                    <div class="player-name">${escapeHtml(player.player)}</div>
-                                    <div class="player-stats">
-                                        <span>🏆 ${player.wins}W - ${player.losses}L</span>
-                                        <span>📈 ${winRate}% WR</span>
-                                        <span>⚡ ${player.sos || 0} SoS</span>
-                                    </div>
-                                </div>
-                                <div class="points">${player.points || 0} pts</div>
-                            </div>
-                        `;
-                    });
-                    
-                    html += `
-                            </div>
-                        </div>
-                    `;
+
+            const renderTierSection = (tier, group) => {
+                if (!group || group.length === 0) {
+                    return '';
+                }
+
+                const safeTier = tier || 'Bronze';
+                const tierClass = \`tier-\${safeTier.toLowerCase()}\`;
+                const tierHeading = \`\${getTierIcon(safeTier)} \${escapeHtml(safeTier)} Tier\`;
+                let sectionHtml = \`<tbody data-tier="\${escapeHtml(safeTier)}">
+                    <tr class="tier-heading \${tierClass}">
+                        <td colspan="7">\${tierHeading}</td>
+                    </tr>\`;
+
+                group.forEach(player => {
+                    const wins = Number.isFinite(player.wins) ? player.wins : Number(player.wins) || 0;
+                    const losses = Number.isFinite(player.losses) ? player.losses : Number(player.losses) || 0;
+                    const totalGames = wins + losses;
+                    const winRate = totalGames > 0 ? ((wins / totalGames) * 100).toFixed(1) : '0.0';
+                    const pointsValue = Number(player.points);
+                    const pointsDisplay = Number.isFinite(pointsValue) ? pointsValue.toLocaleString() : (player.points ?? 0);
+                    const sosValue = Number(player.sos);
+                    const sosDisplay = Number.isFinite(sosValue) ? sosValue.toFixed(1) : (player.sos ?? 0);
+                    const playerName = escapeHtml(player.player || 'Unknown');
+                    const tierIcon = escapeHtml(player.icon || getTierIcon(player.tier || safeTier));
+                    const metaParts = [];
+
+                    if (player.team) {
+                        metaParts.push(escapeHtml(player.team));
+                    }
+
+                    if (player.country) {
+                        metaParts.push(escapeHtml(player.country));
+                    }
+
+                    const metaHtml = metaParts.length ? \`<span class="player-meta">\${metaParts.join(' &bull; ')}</span>\` : '';
+
+                    sectionHtml += \`
+                        <tr class="player-row \${tierClass}">
+                            <td class="rank">#\${player.globalRank}</td>
+                            <td>
+                                <span class="player-name">\${playerName}</span>
+                                \${metaHtml}
+                            </td>
+                            <td class="tier-cell">
+                                <span class="tier-chip">
+                                    <span class="tier-icon">\${tierIcon}</span>
+                                    <span>\${escapeHtml(safeTier)}</span>
+                                </span>
+                            </td>
+                            <td class="points">\${pointsDisplay}</td>
+                            <td class="record">\${wins}W-\${losses}L</td>
+                            <td class="win-rate">\${winRate}%</td>
+                            <td class="sos">\${sosDisplay}</td>
+                        </tr>
+                    \`;
+                });
+
+                sectionHtml += '</tbody>';
+                return sectionHtml;
+            };
+
+            let tableHtml = \`
+                <table aria-describedby="leaderboardTitle">
+                    <thead>
+                        <tr>
+                            <th scope="col" class="rank">Rank</th>
+                            <th scope="col">Player</th>
+                            <th scope="col">Tier</th>
+                            <th scope="col">Points</th>
+                            <th scope="col">Record</th>
+                            <th scope="col">Win Rate</th>
+                            <th scope="col">SoS</th>
+                        </tr>
+                    </thead>
+            \`;
+
+            const renderedTiers = new Set();
+
+            TIER_ORDER.forEach(tier => {
+                const section = renderTierSection(tier, tierGroups[tier]);
+                if (section) {
+                    tableHtml += section;
+                    renderedTiers.add(tier);
                 }
             });
-            
-            if (html === '') {
-                html = '<div class="loading">📊 No players found</div>';
-            }
-            
-            document.getElementById('leaderboard').innerHTML = html;
+
+            Object.keys(tierGroups)
+                .filter(tier => !renderedTiers.has(tier))
+                .sort((a, b) => a.localeCompare(b))
+                .forEach(tier => {
+                    const section = renderTierSection(tier, tierGroups[tier]);
+                    if (section) {
+                        tableHtml += section;
+                    }
+                });
+
+            tableHtml += '</table>';
+            leaderboardEl.innerHTML = tableHtml;
+            hasRenderedLeaderboard = true;
         }
-        
+
+        function updateStats(players) {
+            const totalPlayersEl = document.getElementById('total-players');
+            const totalMatchesEl = document.getElementById('total-matches');
+            const activeTiersEl = document.getElementById('active-tiers');
+            const updateTimeEl = document.getElementById('update-time');
+
+            const totalPlayers = players.length;
+            const totalMatches = Math.floor(players.reduce((sum, player) => {
+                const wins = Number.isFinite(player.wins) ? player.wins : Number(player.wins) || 0;
+                const losses = Number.isFinite(player.losses) ? player.losses : Number(player.losses) || 0;
+                return sum + wins + losses;
+            }, 0) / 2);
+            const activeTiers = new Set(players.map(player => player.tier || 'Bronze')).size;
+
+            if (totalPlayersEl) totalPlayersEl.textContent = totalPlayers.toLocaleString();
+            if (totalMatchesEl) totalMatchesEl.textContent = totalMatches.toLocaleString();
+            if (activeTiersEl) activeTiersEl.textContent = activeTiers.toString();
+            if (updateTimeEl) updateTimeEl.textContent = new Date().toLocaleString();
+        }
+
         function getTierIcon(tier) {
             const icons = {
-                'Master': '👑',
-                'Diamond': '♦️',
-                'Platinum': '🔷',
-                'Gold': '🥇',
-                'Silver': '🥈',
-                'Bronze': '🥉'
+                Master: '👑',
+                Diamond: '♦️',
+                Platinum: '🔷',
+                Gold: '🥇',
+                Silver: '🥈',
+                Bronze: '🥉'
             };
             return icons[tier] || '🎯';
         }
-        
-        function updateStats(players) {
-            const totalPlayers = players.length;
-            const totalMatches = Math.floor(players.reduce((sum, p) => sum + (p.wins || 0) + (p.losses || 0), 0) / 2);
-            const activeTiers = [...new Set(players.map(p => p.tier))].length;
-            
-            document.getElementById('total-players').textContent = totalPlayers;
-            document.getElementById('total-matches').textContent = totalMatches;
-            document.getElementById('active-tiers').textContent = activeTiers;
-            document.getElementById('update-time').textContent = new Date().toLocaleString();
-        }
-        
-        function escapeHtml(text) {
+
+        function escapeHtml(value) {
             const div = document.createElement('div');
-            div.textContent = text;
+            div.textContent = value ?? '';
             return div.innerHTML;
         }
-        
-        // Auto-refresh every 5 minutes
-        setInterval(loadLeaderboard, 5 * 60 * 1000);
-        
-        // Initial load
+
         loadLeaderboard();
+        setInterval(loadLeaderboard, REFRESH_INTERVAL_MS);
     </script>
 </body>
 </html>
