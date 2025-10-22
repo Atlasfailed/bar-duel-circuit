@@ -15,6 +15,10 @@ SUBMISSION_INDEX_PATH = os.getenv("SUBMISSION_INDEX_PATH", "data/submissions_ind
 LEADERBOARD_URL = os.getenv("LEADERBOARD_URL", "").strip()  # e.g. https://raw.githubusercontent.com/you/repo/main/public/data/leaderboard.json
 LEADERBOARD_LOCAL = os.getenv("LEADERBOARD_LOCAL", "public/data/leaderboard.json")
 
+# Persistent leaderboard configuration
+LEADERBOARD_CHANNEL_ID = os.getenv("LEADERBOARD_CHANNEL_ID", "").strip()
+LEADERBOARD_MESSAGE_ID = os.getenv("LEADERBOARD_MESSAGE_ID", "").strip()
+
 # Simple in-memory cache to avoid hitting GitHub every time
 _LEADERBOARD_CACHE: Dict[str, Any] = {"data": None, "ts": 0}
 _CACHE_TTL = 30  # seconds
@@ -409,6 +413,13 @@ async def submit(interaction: discord.Interaction, replays: str):
     lines.append("")
     lines.append(f"**Submission PR:** {pr_url}")
     await interaction.followup.send("\n".join(lines), ephemeral=True)
+    
+    # Auto-update persistent leaderboard after successful submission
+    try:
+        await update_persistent_leaderboard()
+    except Exception as e:
+        # Don't fail the submission if leaderboard update fails
+        print(f"⚠️ Failed to update persistent leaderboard: {type(e).__name__}: {e}")
 
 
 # ── /leaderboard (embeds + pagination, optional tier filter) ───────────────────
@@ -512,7 +523,14 @@ def _make_pages(rows: List[Dict[str, Any]], tier: Optional[str]) -> List[discord
         pages.append(emb)
     return pages
 
-@tree.command(name="leaderboard", description="Show the event leaderboard (with pagination)")
+_leaderboard_command_kwargs: Dict[str, Any] = {
+    "name": "leaderboard",
+    "description": "Show the event leaderboard (with pagination)",
+}
+if SYNC_GUILD is not None:
+    _leaderboard_command_kwargs["guild"] = SYNC_GUILD
+
+@tree.command(**_leaderboard_command_kwargs)
 @app_commands.describe(
     tier="Optional tier filter (e.g. Bronze, Silver, Gold, Platinum, Diamond)",
     public="Set true to post publicly; default shows only to you"
@@ -527,6 +545,127 @@ async def leaderboard(interaction: discord.Interaction, tier: Optional[str] = No
     pages = _make_pages(rows, tier)
     view = LBView(pages)
     await interaction.followup.send(embed=pages[0], view=view, ephemeral=not public)
+
+
+# ── Persistent Leaderboard (auto-updating message) ─────────────────────────
+
+async def update_persistent_leaderboard():
+    """Updates the persistent leaderboard message in the designated channel."""
+    if not LEADERBOARD_CHANNEL_ID:
+        return  # No channel configured
+    
+    try:
+        channel_id = int(LEADERBOARD_CHANNEL_ID)
+        channel = client.get_channel(channel_id)
+        if not channel:
+            print(f"⚠️ Leaderboard channel {channel_id} not found")
+            return
+        
+        # Load leaderboard data
+        rows = await load_leaderboard()
+        pages = _make_pages(rows, None)  # Full leaderboard, no tier filter
+        
+        # Create a comprehensive embed for the persistent view
+        embed = _create_persistent_embed(rows)
+        
+        # Check if we should edit existing message or create new one
+        message_id = int(LEADERBOARD_MESSAGE_ID) if LEADERBOARD_MESSAGE_ID else None
+        
+        if message_id:
+            try:
+                # Try to edit existing message
+                message = await channel.fetch_message(message_id)
+                await message.edit(embed=embed)
+                print(f"✅ Updated persistent leaderboard message {message_id}")
+                return
+            except discord.NotFound:
+                print(f"⚠️ Message {message_id} not found, creating new one")
+            except discord.HTTPException as e:
+                print(f"⚠️ Failed to edit message {message_id}: {e}")
+        
+        # Create new message
+        message = await channel.send(embed=embed)
+        print(f"✅ Created new persistent leaderboard message {message.id}")
+        print(f"💡 Add this to your .env: LEADERBOARD_MESSAGE_ID={message.id}")
+        
+    except Exception as e:
+        print(f"❌ Error updating persistent leaderboard: {type(e).__name__}: {e}")
+
+def _create_persistent_embed(rows: List[Dict[str, Any]]) -> discord.Embed:
+    """Creates a comprehensive embed for the persistent leaderboard."""
+    if not rows:
+        return discord.Embed(
+            title="🏆 League Leaderboard", 
+            description="No players yet. Submit your Bo3 matches to get started!",
+            color=0x00ff00
+        )
+    
+    # Top 10 players for the persistent view
+    top_players = rows[:10]
+    
+    # Podium
+    podium_lines = _podium_lines(top_players)
+    
+    # Remaining top 10
+    remaining_lines = []
+    for i, row in enumerate(top_players[3:], start=4):
+        remaining_lines.append(_rank_line(i-1, row))
+    
+    # Build description
+    desc_parts = []
+    if podium_lines:
+        desc_parts.extend(podium_lines)
+        desc_parts.append("")
+    
+    if remaining_lines:
+        desc_parts.extend(remaining_lines)
+    
+    description = "\n".join(desc_parts)
+    
+    embed = discord.Embed(
+        title="🏆 League Leaderboard",
+        description=description,
+        color=0x00ff00
+    )
+    
+    # Add stats footer
+    total_players = len(rows)
+    total_matches = sum(row.get('wins', 0) + row.get('losses', 0) for row in rows) // 2  # Divide by 2 since each match has 2 players
+    
+    embed.set_footer(text=f"📊 {total_players} players • {total_matches} matches • Updated: {discord.utils.utcnow().strftime('%Y-%m-%d %H:%M UTC')}")
+    
+    # Add tier breakdown if we have tier data
+    tiers = {}
+    for row in rows:
+        tier = row.get('tier', 'Unknown')
+        tiers[tier] = tiers.get(tier, 0) + 1
+    
+    if len(tiers) > 1:
+        tier_text = " • ".join([f"{tier}: {count}" for tier, count in sorted(tiers.items())])
+        embed.add_field(name="📊 Tier Distribution", value=tier_text, inline=False)
+    
+    return embed
+
+_update_leaderboard_command_kwargs: Dict[str, Any] = {
+    "name": "update_leaderboard", 
+    "description": "Manually update the persistent leaderboard message"
+}
+if SYNC_GUILD is not None:
+    _update_leaderboard_command_kwargs["guild"] = SYNC_GUILD
+
+@tree.command(**_update_leaderboard_command_kwargs)
+async def update_leaderboard_command(interaction: discord.Interaction):
+    """Manual command to update the persistent leaderboard."""
+    await interaction.response.defer(ephemeral=True)
+    
+    if not LEADERBOARD_CHANNEL_ID:
+        return await interaction.followup.send("❌ No leaderboard channel configured. Set LEADERBOARD_CHANNEL_ID in .env", ephemeral=True)
+    
+    try:
+        await update_persistent_leaderboard()
+        await interaction.followup.send("✅ Persistent leaderboard updated!", ephemeral=True)
+    except Exception as e:
+        await interaction.followup.send(f"❌ Error updating leaderboard: {type(e).__name__}: {e}", ephemeral=True)
 
 
 if __name__ == "__main__":
