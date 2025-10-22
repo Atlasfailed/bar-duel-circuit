@@ -1,0 +1,128 @@
+{
+  "type": "best_of_3",
+  "players": [
+    "Legend1122",
+    "runforeal"
+  ],
+  "matches": [
+    {
+      "id": "d0a963681020024c712e6b79368841ff",
+      "mapname": "Pawn Retreat 1.2",
+      "preset": "duel",
+      "duration_s": 3434,
+      "duration_str": "0:57:14.334000",
+      "players": [
+        {
+          "id": 12486752,
+          "playerId": 0,
+          "name": "runforeal",
+          "countryCode": "CA",
+          "rank": 3,
+          "skillUncertainty": 8.15,
+          "skill": 15.19
+        },
+        {
+          "id": 12486751,
+          "playerId": 1,
+          "name": "Legend1122",
+          "countryCode": "CA",
+          "rank": 3,
+          "skillUncertainty": 8.22,
+          "skill": 15.76
+        }
+      ],
+      "winner": "Legend1122",
+      "verified_ranked": true,
+      "replay_url": "https://api.bar-rts.com/replays/d0a963681020024c712e6b79368841ff",
+      "startTime": "2025-07-01T09:26:40.000Z",
+      "diagnostics": {
+        "host_numplayers": "2",
+        "hasBots": false,
+        "spectators": 0
+      }
+    },
+    {
+      "id": "61c663688d284f254e77c83de97a7a51",
+      "mapname": "Pawn Retreat 1.2",
+      "preset": "duel",
+      "duration_s": 1969,
+      "duration_str": "0:32:49.133000",
+      "players": [
+        {
+          "id": 12487991,
+          "playerId": 0,
+          "name": "runforeal",
+          "countryCode": "CA",
+          "rank": 3,
+          "skillUncertainty": 8.15,
+          "skill": 15.19
+        },
+        {
+          "id": 12487990,
+          "playerId": 1,
+          "name": "Legend1122",
+          "countryCode": "CA",
+          "rank": 3,
+          "skillUncertainty": 8.22,
+          "skill": 15.76
+        }
+      ],
+      "winner": "runforeal",
+      "verified_ranked": true,
+      "replay_url": "https://api.bar-rts.com/replays/61c663688d284f254e77c83de97a7a51",
+      "startTime": "2025-07-01T11:28:33.000Z",
+      "diagnostics": {
+        "host_numplayers": "2",
+        "hasBots": false,
+        "spectators": 0
+      }
+    },
+    {
+      "id": "a8556468c9a0e72b549e144b4a46bfb3",
+      "mapname": "Hellas Basin v1.4",
+      "preset": "duel",
+      "duration_s": 3361,
+      "duration_str": "0:56:01.067000",
+      "players": [
+        {
+          "id": 12501618,
+          "playerId": 0,
+          "name": "runforeal",
+          "countryCode": "CA",
+          "rank": 3,
+          "skillUncertainty": 8.15,
+          "skill": 15.19
+        },
+        {
+          "id": 12501617,
+          "playerId": 1,
+          "name": "Legend1122",
+          "countryCode": "CA",
+          "rank": 3,
+          "skillUncertainty": 8.22,
+          "skill": 15.76
+        }
+      ],
+      "winner": "Legend1122",
+      "verified_ranked": true,
+      "replay_url": "https://api.bar-rts.com/replays/a8556468c9a0e72b549e144b4a46bfb3",
+      "startTime": "2025-07-01T21:39:52.000Z",
+      "diagnostics": {
+        "host_numplayers": "2",
+        "hasBots": false,
+        "spectators": 0
+      }
+    }
+  ],
+  "result": {
+    "total_games": 3,
+    "wins": {
+      "Legend1122": 2,
+      "runforeal": 1
+    },
+    "series_winner": "Legend1122",
+    "valid_best_of_3": true
+  },
+  "created_by": "atlasfailed",
+  "created_at": "2025-10-22T22:08:09.259322+00:00"
+}
