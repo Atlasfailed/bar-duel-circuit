@@ -39,6 +39,19 @@
     "mu": 21.83
   },
   {
+    "player": "jimmyneutron",
+    "points": 29.0,
+    "wins": 1,
+    "losses": 0,
+    "sos": 0.5,
+    "tier": "Gold",
+    "icon": "🥇",
+    "lp": 29,
+    "shields": 5,
+    "in_series": null,
+    "mu": 16.67
+  },
+  {
     "player": "luca234",
     "points": 28.0,
     "wins": 2,
@@ -73,6 +86,19 @@
     "tier": "Gold",
     "icon": "🥇",
     "lp": 6,
+    "shields": 5,
+    "in_series": null,
+    "mu": 16.67
+  },
+  {
+    "player": "jhonboy",
+    "points": 5.0,
+    "wins": 0,
+    "losses": 1,
+    "sos": 0.5,
+    "tier": "Gold",
+    "icon": "🥇",
+    "lp": 5,
     "shields": 5,
     "in_series": null,
     "mu": 16.67
