@@ -1,0 +1,128 @@
+{
+  "type": "best_of_3",
+  "players": [
+    "Blodir",
+    "Saemakute"
+  ],
+  "matches": [
+    {
+      "id": "a1a8f76845f0e4a77938f9cce4439eb5",
+      "mapname": "Isidis crack 1.1",
+      "preset": "duel",
+      "duration_s": 1006,
+      "duration_str": "0:16:46.567000",
+      "players": [
+        {
+          "id": 15507996,
+          "playerId": 0,
+          "name": "Blodir",
+          "countryCode": "FI",
+          "rank": 7,
+          "skillUncertainty": 2.55,
+          "skill": 60.68
+        },
+        {
+          "id": 15507995,
+          "playerId": 1,
+          "name": "Saemakute",
+          "countryCode": "TH",
+          "rank": 5,
+          "skillUncertainty": 3.09,
+          "skill": 34.59
+        }
+      ],
+      "winner": "Saemakute",
+      "verified_ranked": false,
+      "replay_url": "https://api.bar-rts.com/replays/a1a8f76845f0e4a77938f9cce4439eb5",
+      "startTime": "2025-10-21T15:37:05.000Z",
+      "diagnostics": {
+        "host_numplayers": "3",
+        "hasBots": false,
+        "spectators": 1
+      }
+    },
+    {
+      "id": "e3a5f76894e377a5eb85fd4f7cca19bb",
+      "mapname": "Isidis crack 1.1",
+      "preset": "duel",
+      "duration_s": 581,
+      "duration_str": "0:09:41.933000",
+      "players": [
+        {
+          "id": 15507714,
+          "playerId": 0,
+          "name": "Blodir",
+          "countryCode": "FI",
+          "rank": 7,
+          "skillUncertainty": 2.55,
+          "skill": 60.68
+        },
+        {
+          "id": 15507713,
+          "playerId": 1,
+          "name": "Saemakute",
+          "countryCode": "TH",
+          "rank": 5,
+          "skillUncertainty": 3.09,
+          "skill": 34.59
+        }
+      ],
+      "winner": "Blodir",
+      "verified_ranked": false,
+      "replay_url": "https://api.bar-rts.com/replays/e3a5f76894e377a5eb85fd4f7cca19bb",
+      "startTime": "2025-10-21T15:25:23.000Z",
+      "diagnostics": {
+        "host_numplayers": "6",
+        "hasBots": false,
+        "spectators": 4
+      }
+    },
+    {
+      "id": "aca3f76826ec784b669d7488f7fa6398",
+      "mapname": "Isidis crack 1.1",
+      "preset": "duel",
+      "duration_s": 477,
+      "duration_str": "0:07:57.167000",
+      "players": [
+        {
+          "id": 15507535,
+          "playerId": 0,
+          "name": "Blodir",
+          "countryCode": "FI",
+          "rank": 7,
+          "skillUncertainty": 2.55,
+          "skill": 60.68
+        },
+        {
+          "id": 15507534,
+          "playerId": 1,
+          "name": "Saemakute",
+          "countryCode": "TH",
+          "rank": 5,
+          "skillUncertainty": 3.09,
+          "skill": 34.59
+        }
+      ],
+      "winner": "Blodir",
+      "verified_ranked": false,
+      "replay_url": "https://api.bar-rts.com/replays/aca3f76826ec784b669d7488f7fa6398",
+      "startTime": "2025-10-21T15:15:56.000Z",
+      "diagnostics": {
+        "host_numplayers": "6",
+        "hasBots": false,
+        "spectators": 4
+      }
+    }
+  ],
+  "result": {
+    "total_games": 3,
+    "wins": {
+      "Saemakute": 1,
+      "Blodir": 2
+    },
+    "series_winner": "Blodir",
+    "valid_best_of_3": true
+  },
+  "created_by": "atlasfailed",
+  "created_at": "2025-10-22T19:47:06.482098+00:00"
+}
