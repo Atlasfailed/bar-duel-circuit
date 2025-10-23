@@ -1,0 +1,127 @@
+{
+  "type": "best_of_3",
+  "players": [
+    "TM_autopilot",
+    "[Stud]Lovish"
+  ],
+  "matches": [
+    {
+      "id": "c187af6835052529c766a51cb302fc48",
+      "mapname": "Flats and Forests v2.2",
+      "preset": "duel",
+      "duration_s": 1031,
+      "duration_str": "0:17:11",
+      "players": [
+        {
+          "id": 14020236,
+          "playerId": 0,
+          "name": "TM_autopilot",
+          "countryCode": "SE",
+          "rank": 7,
+          "skillUncertainty": 3.58,
+          "skill": 66.19
+        },
+        {
+          "id": 14020235,
+          "playerId": 1,
+          "name": "[Stud]Lovish",
+          "countryCode": "??",
+          "rank": 5,
+          "skillUncertainty": 3.32,
+          "skill": 42.16
+        }
+      ],
+      "winner": "TM_autopilot",
+      "verified_ranked": false,
+      "replay_url": "https://api.bar-rts.com/replays/c187af6835052529c766a51cb302fc48",
+      "startTime": "2025-08-27T22:33:37.000Z",
+      "diagnostics": {
+        "host_numplayers": "7",
+        "hasBots": false,
+        "spectators": 5
+      }
+    },
+    {
+      "id": "4a86af68aefc012cb569d41842265841",
+      "mapname": "Great Divide V1",
+      "preset": "duel",
+      "duration_s": 204,
+      "duration_str": "0:03:24.400000",
+      "players": [
+        {
+          "id": 14019723,
+          "playerId": 0,
+          "name": "TM_autopilot",
+          "countryCode": "SE",
+          "rank": 7,
+          "skillUncertainty": 3.58,
+          "skill": 66.19
+        },
+        {
+          "id": 14019722,
+          "playerId": 1,
+          "name": "[Stud]Lovish",
+          "countryCode": "??",
+          "rank": 5,
+          "skillUncertainty": 3.32,
+          "skill": 42.16
+        }
+      ],
+      "winner": "TM_autopilot",
+      "verified_ranked": false,
+      "replay_url": "https://api.bar-rts.com/replays/4a86af68aefc012cb569d41842265841",
+      "startTime": "2025-08-27T22:27:22.000Z",
+      "diagnostics": {
+        "host_numplayers": "7",
+        "hasBots": false,
+        "spectators": 5
+      }
+    },
+    {
+      "id": "b17faf68f6e9e3d6bc35212c8211a601",
+      "mapname": "Paradise_Lost_V4",
+      "preset": "duel",
+      "duration_s": 1273,
+      "duration_str": "0:21:13.733000",
+      "players": [
+        {
+          "id": 14019506,
+          "playerId": 0,
+          "name": "TM_autopilot",
+          "countryCode": "SE",
+          "rank": 7,
+          "skillUncertainty": 3.58,
+          "skill": 66.19
+        },
+        {
+          "id": 14019505,
+          "playerId": 1,
+          "name": "[Stud]Lovish",
+          "countryCode": "??",
+          "rank": 5,
+          "skillUncertainty": 3.32,
+          "skill": 42.16
+        }
+      ],
+      "winner": "TM_autopilot",
+      "verified_ranked": false,
+      "replay_url": "https://api.bar-rts.com/replays/b17faf68f6e9e3d6bc35212c8211a601",
+      "startTime": "2025-08-27T21:59:13.000Z",
+      "diagnostics": {
+        "host_numplayers": "6",
+        "hasBots": false,
+        "spectators": 4
+      }
+    }
+  ],
+  "result": {
+    "total_games": 3,
+    "wins": {
+      "TM_autopilot": 3
+    },
+    "series_winner": "TM_autopilot",
+    "valid_best_of_3": true
+  },
+  "created_by": "atlasfailed",
+  "created_at": "2025-10-22T16:49:18.957421+00:00"
+}
