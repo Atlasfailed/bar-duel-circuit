@@ -1,0 +1,127 @@
+{
+  "type": "best_of_3",
+  "players": [
+    "Firezar",
+    "kosmiss"
+  ],
+  "matches": [
+    {
+      "id": "d5863f68d1c2e8d042fb0a1b99507cf4",
+      "mapname": "Iron_Isle_V1",
+      "preset": "duel",
+      "duration_s": 5562,
+      "duration_str": "1:32:42",
+      "players": [
+        {
+          "id": 11735332,
+          "playerId": 0,
+          "name": "Firezar",
+          "countryCode": "RU",
+          "rank": 2,
+          "skillUncertainty": 8.04,
+          "skill": 13.5
+        },
+        {
+          "id": 11735331,
+          "playerId": 1,
+          "name": "kosmiss",
+          "countryCode": "RU",
+          "rank": 2,
+          "skillUncertainty": 5.66,
+          "skill": 13.47
+        }
+      ],
+      "winner": null,
+      "verified_ranked": false,
+      "replay_url": "https://api.bar-rts.com/replays/d5863f68d1c2e8d042fb0a1b99507cf4",
+      "startTime": "2025-06-03T23:35:49.000Z",
+      "diagnostics": {
+        "host_numplayers": "2",
+        "hasBots": false,
+        "spectators": 0
+      }
+    },
+    {
+      "id": "22a33f688108cfe2e0132513a601ea4e",
+      "mapname": "Iron_Isle_V1",
+      "preset": "duel",
+      "duration_s": 8476,
+      "duration_str": "2:21:16.533000",
+      "players": [
+        {
+          "id": 11738512,
+          "playerId": 0,
+          "name": "Firezar",
+          "countryCode": "RU",
+          "rank": 2,
+          "skillUncertainty": 8.04,
+          "skill": 13.5
+        },
+        {
+          "id": 11738511,
+          "playerId": 1,
+          "name": "kosmiss",
+          "countryCode": "RU",
+          "rank": 2,
+          "skillUncertainty": 5.66,
+          "skill": 13.47
+        }
+      ],
+      "winner": "kosmiss",
+      "verified_ranked": true,
+      "replay_url": "https://api.bar-rts.com/replays/22a33f688108cfe2e0132513a601ea4e",
+      "startTime": "2025-06-04T01:36:34.000Z",
+      "diagnostics": {
+        "host_numplayers": "2",
+        "hasBots": false,
+        "spectators": 0
+      }
+    },
+    {
+      "id": "852644689247f8145bb10d14db6d9924",
+      "mapname": "Oort_Cloud_V2",
+      "preset": "duel",
+      "duration_s": 13441,
+      "duration_str": "3:44:01.068000",
+      "players": [
+        {
+          "id": 11826053,
+          "playerId": 0,
+          "name": "Firezar",
+          "countryCode": "RU",
+          "rank": 2,
+          "skillUncertainty": 8.04,
+          "skill": 13.5
+        },
+        {
+          "id": 11826052,
+          "playerId": 1,
+          "name": "kosmiss",
+          "countryCode": "RU",
+          "rank": 2,
+          "skillUncertainty": 5.66,
+          "skill": 13.47
+        }
+      ],
+      "winner": "kosmiss",
+      "verified_ranked": true,
+      "replay_url": "https://api.bar-rts.com/replays/852644689247f8145bb10d14db6d9924",
+      "startTime": "2025-06-07T11:46:13.000Z",
+      "diagnostics": {
+        "host_numplayers": "2",
+        "hasBots": false,
+        "spectators": 0
+      }
+    }
+  ],
+  "result": {
+    "total_games": 3,
+    "wins": {
+      "kosmiss": 2
+    },
+    "series_winner": "kosmiss",
+    "valid_best_of_3": true
+  },
+  "created_by": "atlasfailed",
+  "created_at": "2025-10-22T22:36:50.848471+00:00"
+}
