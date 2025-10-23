@@ -6,8 +6,8 @@ from dotenv import load_dotenv
 load_dotenv()
 
 from .config import DISCORD_TOKEN, sync_guild_object_or_none
-from .commands import submit, leaderboard, profile
-from .commands import leaderboard_new, profile_new, decay_new
+from .commands import submit
+from .commands import leaderboard_new
 
 intents = discord.Intents.default()
 client = discord.Client(intents=intents)
@@ -16,30 +16,31 @@ tree = app_commands.CommandTree(client)
 @client.event
 async def on_ready():
     # register commands globally for faster propagation
-    print("Registering commands globally...")
+    print("Registering BAR Duel Circuit commands globally...")
 
     try:
-        # Register legacy commands globally (no guild restriction)
+        # Register only essential BAR Duel Circuit commands
         submit.register(tree, client, None)
-        leaderboard.register(tree, None)
-        profile.register(tree, None)
-        
-        # Register new BAR Duel Circuit commands
         leaderboard_new.register_new(tree, client, None)
-        profile_new.register_new(tree, client, None)
-        decay_new.register_new(tree, client, None)
         
         # Sync globally
         synced = await tree.sync()
-        print(f"Synced {len(synced)} command(s) globally")
-        print("BAR Duel Circuit commands available: /leaderboard2, /profile2, /decay2, /apply_decay")
+        print(f"Synced {len(synced)} BAR Duel Circuit command(s) globally")
+        print("Available commands: /submit, /leaderboard2")
         
     except Exception as e:
         print(f"Failed to sync commands: {e}")
 
     user = client.user
     if user:
-        print(f"Logged in as {user} (ID: {user.id})")
+        print(f"BAR Duel Circuit bot logged in as {user} (ID: {user.id})")
+        # Optionally try to change the bot's activity status
+        try:
+            activity = discord.Activity(type=discord.ActivityType.watching, name="BAR Duel Matches")
+            await client.change_presence(activity=activity)
+            print("Set bot activity to 'Watching BAR Duel Matches'")
+        except Exception as e:
+            print(f"Could not set bot activity: {e}")
 
 @tree.error
 async def on_app_command_error(interaction: discord.Interaction, error: app_commands.AppCommandError):

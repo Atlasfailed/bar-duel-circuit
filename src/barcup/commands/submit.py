@@ -233,9 +233,6 @@ def register(tree: app_commands.CommandTree, client: discord.Client, sync_guild)
 
         lines += ["", f"**Submission PR:** {pr_url}"]
         
-        # SUCCESS! Now mark replay IDs as used to prevent resubmission
-        INDEX.add_many(ids)
-        
         await interaction.followup.send("\n".join(lines), ephemeral=True)
 
         # persistent message + per-tier channels
@@ -257,3 +254,6 @@ def register(tree: app_commands.CommandTree, client: discord.Client, sync_guild)
                         await post_or_update_league_channel(client, tier, chan_map[tier])
         except Exception as e:
             print(f"⚠️ Failed to update league channels: {type(e).__name__}: {e}")
+
+        # SUCCESS! Mark replay IDs as used ONLY after everything completes successfully
+        INDEX.add_many(ids)
