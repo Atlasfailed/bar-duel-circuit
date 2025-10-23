@@ -1,0 +1,128 @@
+{
+  "type": "best_of_3",
+  "players": [
+    "LastBlast",
+    "SomeTenRandom"
+  ],
+  "matches": [
+    {
+      "id": "e3c80e682eb0cdde27cf0719805c7327",
+      "mapname": "Supreme Isthmus v2.1",
+      "preset": "duel",
+      "duration_s": 11018,
+      "duration_str": "3:03:38.200000",
+      "players": [
+        {
+          "id": 10766330,
+          "playerId": 0,
+          "name": "SomeTenRandom",
+          "countryCode": "US",
+          "rank": 4,
+          "skillUncertainty": 5,
+          "skill": 35.95
+        },
+        {
+          "id": 10766329,
+          "playerId": 1,
+          "name": "LastBlast",
+          "countryCode": "US",
+          "rank": 3,
+          "skillUncertainty": 5,
+          "skill": 19.74
+        }
+      ],
+      "winner": "LastBlast",
+      "verified_ranked": false,
+      "replay_url": "https://api.bar-rts.com/replays/e3c80e682eb0cdde27cf0719805c7327",
+      "startTime": "2025-04-28T00:16:35.000Z",
+      "diagnostics": {
+        "host_numplayers": "2",
+        "hasBots": false,
+        "spectators": 0
+      }
+    },
+    {
+      "id": "32fa0e686234ae8ca75de8e4283ecda1",
+      "mapname": "Supreme Isthmus v2.1",
+      "preset": "duel",
+      "duration_s": 10876,
+      "duration_str": "3:01:16.667000",
+      "players": [
+        {
+          "id": 10769167,
+          "playerId": 0,
+          "name": "SomeTenRandom",
+          "countryCode": "US",
+          "rank": 4,
+          "skillUncertainty": 5,
+          "skill": 35.95
+        },
+        {
+          "id": 10769166,
+          "playerId": 1,
+          "name": "LastBlast",
+          "countryCode": "US",
+          "rank": 3,
+          "skillUncertainty": 5,
+          "skill": 19.74
+        }
+      ],
+      "winner": "SomeTenRandom",
+      "verified_ranked": false,
+      "replay_url": "https://api.bar-rts.com/replays/32fa0e686234ae8ca75de8e4283ecda1",
+      "startTime": "2025-04-28T03:46:58.000Z",
+      "diagnostics": {
+        "host_numplayers": "2",
+        "hasBots": false,
+        "spectators": 0
+      }
+    },
+    {
+      "id": "856511682594357d5fa41809bf9dcc78",
+      "mapname": "Supreme Isthmus v2.1",
+      "preset": "duel",
+      "duration_s": 5886,
+      "duration_str": "1:38:06.534000",
+      "players": [
+        {
+          "id": 10812102,
+          "playerId": 0,
+          "name": "SomeTenRandom",
+          "countryCode": "US",
+          "rank": 4,
+          "skillUncertainty": 7.82,
+          "skill": 21.83
+        },
+        {
+          "id": 10812101,
+          "playerId": 1,
+          "name": "LastBlast",
+          "countryCode": "US",
+          "rank": 3,
+          "skillUncertainty": 7.82,
+          "skill": 12.52
+        }
+      ],
+      "winner": "LastBlast",
+      "verified_ranked": false,
+      "replay_url": "https://api.bar-rts.com/replays/856511682594357d5fa41809bf9dcc78",
+      "startTime": "2025-04-29T23:49:25.000Z",
+      "diagnostics": {
+        "host_numplayers": "2",
+        "hasBots": false,
+        "spectators": 0
+      }
+    }
+  ],
+  "result": {
+    "total_games": 3,
+    "wins": {
+      "LastBlast": 2,
+      "SomeTenRandom": 1
+    },
+    "series_winner": "LastBlast",
+    "valid_best_of_3": true
+  },
+  "created_by": "atlasfailed",
+  "created_at": "2025-10-22T22:15:30.531289+00:00"
+}
