@@ -130,17 +130,21 @@
   "luca234": {
     "id": "luca234",
     "name": "luca234",
-    "mu": 16.67,
+    "mu": 17.49,
     "sigma": null,
     "tier": "Gold",
-    "lp": 17,
+    "lp": 28,
     "shields": 5,
     "in_series": null,
     "last_active": "2025-10-23",
-    "sos_hist": [],
-    "repeat_hist": {},
-    "matches_today": 0,
-    "wins": 1,
+    "sos_hist": [
+      16.67
+    ],
+    "repeat_hist": {
+      "jel523": 1
+    },
+    "matches_today": 1,
+    "wins": 2,
     "losses": 0
   },
   "jel523": {
@@ -149,15 +153,19 @@
     "mu": 16.67,
     "sigma": null,
     "tier": "Gold",
-    "lp": 17,
+    "lp": 6,
     "shields": 5,
     "in_series": null,
     "last_active": "2025-10-23",
-    "sos_hist": [],
-    "repeat_hist": {},
-    "matches_today": 0,
+    "sos_hist": [
+      17.49
+    ],
+    "repeat_hist": {
+      "luca234": 1
+    },
+    "matches_today": 1,
     "wins": 0,
-    "losses": 1
+    "losses": 2
   },
   "kosmiss": {
     "id": "kosmiss",
