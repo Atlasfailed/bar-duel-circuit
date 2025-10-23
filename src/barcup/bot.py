@@ -7,6 +7,7 @@ load_dotenv()
 
 from .config import DISCORD_TOKEN, sync_guild_object_or_none
 from .commands import submit, leaderboard, profile
+from .commands import leaderboard_new, profile_new, decay_new
 
 intents = discord.Intents.default()
 client = discord.Client(intents=intents)
@@ -18,14 +19,20 @@ async def on_ready():
     print("Registering commands globally...")
 
     try:
-        # Register commands globally (no guild restriction)
+        # Register legacy commands globally (no guild restriction)
         submit.register(tree, client, None)
         leaderboard.register(tree, None)
         profile.register(tree, None)
         
+        # Register new BAR Duel Circuit commands
+        leaderboard_new.register_new(tree, client, None)
+        profile_new.register_new(tree, client, None)
+        decay_new.register_new(tree, client, None)
+        
         # Sync globally
         synced = await tree.sync()
         print(f"Synced {len(synced)} command(s) globally")
+        print("BAR Duel Circuit commands available: /leaderboard2, /profile2, /decay2, /apply_decay")
         
     except Exception as e:
         print(f"Failed to sync commands: {e}")
