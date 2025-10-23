@@ -39,6 +39,19 @@
     "mu": 21.83
   },
   {
+    "player": "luca234",
+    "points": 28.0,
+    "wins": 2,
+    "losses": 0,
+    "sos": 0.5,
+    "tier": "Gold",
+    "icon": "🥇",
+    "lp": 28,
+    "shields": 5,
+    "in_series": null,
+    "mu": 17.49
+  },
+  {
     "player": "FailedLight",
     "points": 28.0,
     "wins": 1,
@@ -52,27 +65,14 @@
     "mu": 17.12
   },
   {
-    "player": "luca234",
-    "points": 17.0,
-    "wins": 1,
-    "losses": 0,
-    "sos": 0.5,
-    "tier": "Gold",
-    "icon": "🥇",
-    "lp": 17,
-    "shields": 5,
-    "in_series": null,
-    "mu": 16.67
-  },
-  {
     "player": "jel523",
-    "points": 17.0,
+    "points": 6.0,
     "wins": 0,
-    "losses": 1,
+    "losses": 2,
     "sos": 0.5,
     "tier": "Gold",
     "icon": "🥇",
-    "lp": 17,
+    "lp": 6,
     "shields": 5,
     "in_series": null,
     "mu": 16.67
