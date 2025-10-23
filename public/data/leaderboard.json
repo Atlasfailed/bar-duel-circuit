@@ -104,6 +104,32 @@
     "mu": 16.67
   },
   {
+    "player": "Efusion",
+    "points": 2.0,
+    "wins": 0,
+    "losses": 1,
+    "sos": 0.5,
+    "tier": "Gold",
+    "icon": "🥇",
+    "lp": 2,
+    "shields": 5,
+    "in_series": null,
+    "mu": 16.67
+  },
+  {
+    "player": "cibernixt",
+    "points": 81.0,
+    "wins": 1,
+    "losses": 0,
+    "sos": 0.5,
+    "tier": "Silver",
+    "icon": "🥈",
+    "lp": 81,
+    "shields": 5,
+    "in_series": null,
+    "mu": 15.15
+  },
+  {
     "player": "Legend1122",
     "points": 78.0,
     "wins": 1,
