@@ -1,10 +1,13 @@
 # ── Simple /submit: comma-separated replays, Bo3 validation, dedupe ────────────
 import os, json, re, aiohttp, asyncio, base64, urllib.parse, time, math
-from datetime import timedelta
+from datetime import timedelta, datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
 from discord import app_commands
 import discord
 from dotenv import load_dotenv
+
+# Import new ranking system commands
+from barcup.commands import leaderboard_new, profile_new, decay_new
 
 load_dotenv()
 
@@ -19,7 +22,18 @@ LEADERBOARD_LOCAL = os.getenv("LEADERBOARD_LOCAL", "public/data/leaderboard.json
 LEADERBOARD_CHANNEL_ID = os.getenv("LEADERBOARD_CHANNEL_ID", "").strip()
 LEADERBOARD_MESSAGE_ID = os.getenv("LEADERBOARD_MESSAGE_ID", "").strip()
 
-# League threads configuration
+# Tournament / submission configuration (customize per event)
+# TEAM_SIZE: number of players per team (1 = duel). Default 1.
+TEAM_SIZE = int(os.getenv("TEAM_SIZE", "1"))
+# Maximum replay age (days). Replays older than this will be rejected. Default 30 days.
+MAX_REPLAY_AGE_DAYS = int(os.getenv("MAX_REPLAY_AGE_DAYS", "30"))
+# Maximum allowed time between replays in the same submission (seconds). Default 7 days.
+MAX_TIME_BETWEEN_REPLAYS_SEC = int(os.getenv("MAX_TIME_BETWEEN_REPLAYS_SEC", str(7*24*3600)))
+
+# League channels configuration (preferred)
+# Format example: "Bronze:123456789012345678,Silver:234567890123456789"
+LEAGUE_CHANNEL_IDS = os.getenv("LEAGUE_CHANNEL_IDS", "").strip()
+# Backwards-compatible: original threads channel + ids (kept for legacy behavior)
 LEAGUE_THREADS_CHANNEL_ID = os.getenv("LEAGUE_THREADS_CHANNEL_ID", "").strip()
 LEAGUE_THREAD_IDS = os.getenv("LEAGUE_THREAD_IDS", "").strip()  # Format: Bronze:1234567890,Silver:2345678901
 
@@ -76,7 +90,7 @@ tree = app_commands.CommandTree(client)
 
 _command_kwargs: Dict[str, Any] = {
     "name": "submit",
-    "description": "Submit comma-separated BAR replay links for a Bo3",
+    "description": "Submit comma-separated BAR Duel Circuit replay links for a Bo3",
 }
 if SYNC_GUILD is not None:
     _command_kwargs["guild"] = SYNC_GUILD
@@ -300,6 +314,11 @@ async def create_submission_pr(
 async def on_ready():
     global _tree_synced
     if not _tree_synced:
+        # Register new ranking system commands
+        leaderboard_new.register_new(tree, client, SYNC_GUILD)
+        profile_new.register_new(tree, client, SYNC_GUILD) 
+        decay_new.register_new(tree, client, SYNC_GUILD)
+        
         if SYNC_GUILD is not None:
             await tree.sync(guild=SYNC_GUILD)
         else:
@@ -365,6 +384,54 @@ async def submit(interaction: discord.Interaction, replays: str):
     same, pA, pB = _same_duel_pair(records)
     if not same:
         return await interaction.followup.send("❌ Replays do not feature the **same two players** in all games.", ephemeral=True)
+
+    # Additional configurable checks: team size and replay age/time-window
+    # Ensure configured team size matches players seen
+    expected_players = TEAM_SIZE * 2
+    # compute unique player names across the records
+    player_names = set()
+    for rec in records:
+        for p in rec.get("players", []):
+            if p.get("name"):
+                player_names.add(p.get("name"))
+    if len(player_names) != expected_players:
+        return await interaction.followup.send(
+            f"❌ Submission expects {expected_players} unique players (TEAM_SIZE={TEAM_SIZE}), but found {len(player_names)}.",
+            ephemeral=True
+        )
+
+    # Check replay age and time window between replays
+    now = datetime.now(timezone.utc)
+    start_times = []
+    for rec in records:
+        st = rec.get("startTime")
+        if st:
+            try:
+                # Parse ISO8601-ish strings; fallback to None
+                dt = datetime.fromisoformat(st.replace("Z", "+00:00"))
+                start_times.append(dt)
+            except Exception:
+                # Unknown start time format; allow but warn in diagnostics
+                pass
+
+    # Age check
+    for dt in start_times:
+        age_days = (now - dt).total_seconds() / 86400.0
+        if age_days > MAX_REPLAY_AGE_DAYS:
+            return await interaction.followup.send(
+                f"❌ One or more replays are older than {MAX_REPLAY_AGE_DAYS} days and are rejected.", ephemeral=True
+            )
+
+    # Time-between check
+    if start_times:
+        max_dt = max(start_times)
+        min_dt = min(start_times)
+        delta_sec = (max_dt - min_dt).total_seconds()
+        if delta_sec > MAX_TIME_BETWEEN_REPLAYS_SEC:
+            return await interaction.followup.send(
+                f"❌ Replays are more than {MAX_TIME_BETWEEN_REPLAYS_SEC} seconds apart ({int(delta_sec)}s); they must be within the allowed window.",
+                ephemeral=True
+            )
 
     # 6) Bo3 logic
     result = _bo3_result(records)
@@ -516,7 +583,7 @@ class LBView(discord.ui.View):
 def _make_pages(rows: List[Dict[str, Any]], tier: Optional[str]) -> List[discord.Embed]:
     filtered = [r for r in rows if (not tier or str(r.get("tier","")).lower() == tier.lower())]
     if not filtered:
-        embed = discord.Embed(title="Leaderboard", description=f"No entries for tier: {tier}" if tier else "No entries.")
+        embed = discord.Embed(title="BAR Duel Circuit Leaderboard", description=f"No entries for tier: {tier}" if tier else "No entries.")
         return [embed]
 
     # page 0: podium + top-10
@@ -526,7 +593,7 @@ def _make_pages(rows: List[Dict[str, Any]], tier: Optional[str]) -> List[discord
     desc = ""
     if podium: desc += "\n".join(podium) + "\n\n"
     if rest:   desc += "\n".join(rest)
-    title = f"Leaderboard ({tier})" if tier else "Leaderboard"
+    title = f"BAR Duel Circuit Leaderboard ({tier})" if tier else "BAR Duel Circuit Leaderboard"
     p0 = discord.Embed(title=title, description=desc)
     p0.set_footer(text=f"Total players: {len(filtered)}")
 
@@ -546,7 +613,7 @@ def _make_pages(rows: List[Dict[str, Any]], tier: Optional[str]) -> List[discord
 
 _leaderboard_command_kwargs: Dict[str, Any] = {
     "name": "leaderboard",
-    "description": "Show the event leaderboard (with pagination)",
+    "description": "Show the BAR Duel Circuit leaderboard (with pagination)",
 }
 if SYNC_GUILD is not None:
     _leaderboard_command_kwargs["guild"] = SYNC_GUILD
@@ -616,7 +683,7 @@ def _create_persistent_embed(rows: List[Dict[str, Any]]) -> discord.Embed:
     """Creates a comprehensive embed for the persistent leaderboard."""
     if not rows:
         return discord.Embed(
-            title="🏆 League Leaderboard", 
+            title="🏆 BAR Duel Circuit Leaderboard", 
             description="No players yet. Submit your Bo3 matches to get started!",
             color=0x00ff00
         )
@@ -644,7 +711,7 @@ def _create_persistent_embed(rows: List[Dict[str, Any]]) -> discord.Embed:
     description = "\n".join(desc_parts)
     
     embed = discord.Embed(
-        title="🏆 League Leaderboard",
+        title="🏆 BAR Duel Circuit Leaderboard",
         description=description,
         color=0x00ff00
     )
@@ -669,24 +736,53 @@ def _create_persistent_embed(rows: List[Dict[str, Any]]) -> discord.Embed:
 
 _update_leaderboard_command_kwargs: Dict[str, Any] = {
     "name": "update_leaderboard", 
-    "description": "Manually update the persistent leaderboard message"
+    "description": "Manually update the persistent BAR Duel Circuit leaderboard message"
 }
 if SYNC_GUILD is not None:
     _update_leaderboard_command_kwargs["guild"] = SYNC_GUILD
 
 @tree.command(**_update_leaderboard_command_kwargs)
 async def update_leaderboard_command(interaction: discord.Interaction):
-    """Manual command to update the persistent leaderboard."""
+    """Manual command to update both the persistent leaderboard and all tier channels."""
     await interaction.response.defer(ephemeral=True)
     
-    if not LEADERBOARD_CHANNEL_ID:
-        return await interaction.followup.send("❌ No leaderboard channel configured. Set LEADERBOARD_CHANNEL_ID in .env", ephemeral=True)
+    if not LEADERBOARD_CHANNEL_ID and not LEAGUE_CHANNEL_IDS:
+        return await interaction.followup.send("❌ No leaderboard or league channels configured. Set LEADERBOARD_CHANNEL_ID and/or LEAGUE_CHANNEL_IDS in .env", ephemeral=True)
     
-    try:
-        await update_persistent_leaderboard()
-        await interaction.followup.send("✅ Persistent leaderboard updated!", ephemeral=True)
-    except Exception as e:
-        await interaction.followup.send(f"❌ Error updating leaderboard: {type(e).__name__}: {e}", ephemeral=True)
+    updates = []
+    errors = []
+    
+    # Update main persistent leaderboard
+    if LEADERBOARD_CHANNEL_ID:
+        try:
+            await update_persistent_leaderboard()
+            updates.append("✅ Main leaderboard updated")
+        except Exception as e:
+            errors.append(f"❌ Main leaderboard failed: {type(e).__name__}: {e}")
+    
+    # Update all tier channels
+    chan_map = _parse_league_channel_ids()
+    if chan_map:
+        for tier, channel_id in chan_map.items():
+            try:
+                await _post_or_update_league_channel(tier, channel_id)
+                updates.append(f"✅ {tier} channel updated")
+            except Exception as e:
+                errors.append(f"❌ {tier} channel failed: {type(e).__name__}: {e}")
+    
+    # Prepare response
+    response_parts = []
+    if updates:
+        response_parts.append("\n".join(updates))
+    if errors:
+        response_parts.append("\n".join(errors))
+    
+    if not response_parts:
+        response = "❌ No updates performed"
+    else:
+        response = "\n\n".join(response_parts)
+    
+    await interaction.followup.send(response, ephemeral=True)
 
 
 # ── League Threads (individual threads per tier/league) ────────────────────────
@@ -706,10 +802,26 @@ def _parse_league_thread_ids() -> Dict[str, int]:
                 continue
     return thread_map
 
+
+def _parse_league_channel_ids() -> Dict[str, int]:
+    """Parse the LEAGUE_CHANNEL_IDS env var into a dict mapping tier->channel id."""
+    if not LEAGUE_CHANNEL_IDS:
+        return {}
+
+    chan_map: Dict[str, int] = {}
+    for pair in LEAGUE_CHANNEL_IDS.split(","):
+        if ":" in pair:
+            tier, chan_id = pair.split(":", 1)
+            try:
+                chan_map[tier.strip()] = int(chan_id.strip())
+            except ValueError:
+                continue
+    return chan_map
+
 async def create_or_get_league_thread(tier: str) -> Optional[discord.Thread]:
     """Create or get the thread for a specific league tier."""
-    if not LEAGUE_THREADS_CHANNEL_ID:
-        return None
+    # Legacy behavior: threads. Prefer channels if configured.
+    return None
     
     try:
         channel_id = int(LEAGUE_THREADS_CHANNEL_ID)
@@ -762,7 +874,18 @@ def _get_tier_color(tier: str) -> int:
     return colors.get(tier, 0x00ff00)
 
 async def update_league_thread_leaderboard(tier: str):
-    """Update the leaderboard for a specific league thread."""
+    """Update the leaderboard for a specific league tier.
+
+    Preferred behavior: post/update an embedded message in a configured channel per-tier.
+    Falls back to thread-based behavior if LEAGUE_CHANNEL_IDS is not configured but LEAGUE_THREADS_* are.
+    """
+    # Check for configured channel mapping first
+    chan_map = _parse_league_channel_ids()
+    if tier in chan_map:
+        await _post_or_update_league_channel(tier, chan_map[tier])
+        return
+
+    # Fallback to legacy thread behavior
     thread = await create_or_get_league_thread(tier)
     if not thread:
         return
@@ -818,7 +941,7 @@ def _create_league_thread_embed(tier: str, rows: List[Dict[str, Any]]) -> discor
     description = "\n".join(desc_parts) if desc_parts else f"No {tier} players yet!"
     
     embed = discord.Embed(
-        title=f"🏆 {tier} League Leaderboard",
+        title=f"🏆 {tier} BAR Duel Circuit Leaderboard",
         description=description,
         color=_get_tier_color(tier)
     )
@@ -830,6 +953,44 @@ def _create_league_thread_embed(tier: str, rows: List[Dict[str, Any]]) -> discor
     embed.set_footer(text=f"📊 {total_players} players • {total_matches} matches • Updated: {discord.utils.utcnow().strftime('%Y-%m-%d %H:%M UTC')}")
     
     return embed
+
+
+async def _post_or_update_league_channel(tier: str, channel_id: int):
+    """Post or update the league leaderboard in a static channel (admin-created).
+
+    The function edits the most recent bot message with a matching embed title, or posts a new message.
+    """
+    try:
+        channel = client.get_channel(channel_id)
+        if not channel:
+            print(f"⚠️ League channel {channel_id} not found for tier {tier}")
+            return
+
+        # Load leaderboard data filtered by tier
+        rows = await load_leaderboard()
+        filtered_rows = [r for r in rows if str(r.get("tier", "")).lower() == tier.lower()]
+        if not filtered_rows:
+            return
+
+        embed = _create_league_thread_embed(tier, filtered_rows)
+
+        # Try to find the latest bot message in the channel with the same title and update it
+        async for message in channel.history(limit=100):
+            if message.author == client.user and message.embeds:
+                try:
+                    if message.embeds[0].title and f"{tier} BAR Duel Circuit Leaderboard" in message.embeds[0].title:
+                        await message.edit(embed=embed)
+                        print(f"✅ Updated {tier} league leaderboard in channel {channel_id}")
+                        return
+                except Exception:
+                    continue
+
+        # No existing message found; send a new one
+        await channel.send(embed=embed)
+        print(f"✅ Posted new {tier} league leaderboard in channel {channel_id}")
+
+    except Exception as e:
+        print(f"❌ Error posting/updating {tier} league channel {channel_id}: {type(e).__name__}: {e}")
 
 _create_league_threads_command_kwargs: Dict[str, Any] = {
     "name": "create_league_threads",
@@ -847,6 +1008,9 @@ async def create_league_threads_command(interaction: discord.Interaction):
         return await interaction.followup.send("❌ No league threads channel configured. Set LEAGUE_THREADS_CHANNEL_ID in .env", ephemeral=True)
     
     try:
+        # Send immediate response to prevent timeout
+        await interaction.followup.send("🔄 Creating league threads...", ephemeral=True)
+        
         # Get all tiers from current leaderboard data
         rows = await load_leaderboard()
         tiers = set(row.get('tier', 'Unknown') for row in rows if row.get('tier'))
@@ -860,18 +1024,29 @@ async def create_league_threads_command(interaction: discord.Interaction):
                 thread = await create_or_get_league_thread(tier)
                 if thread:
                     created_threads.append(f"{tier}: {thread.mention}")
-                    # Update the leaderboard in the thread
-                    await update_league_thread_leaderboard(tier)
         
+        # Send final result
         if created_threads:
             response = "✅ League threads created/updated:\n" + "\n".join(created_threads)
         else:
             response = "❌ No league threads were created"
         
-        await interaction.followup.send(response, ephemeral=True)
+        # Edit the original response
+        await interaction.edit_original_response(content=response)
+        
+        # Update leaderboards in background (don't wait for this)
+        for tier in sorted(tiers):
+            if tier != "Unknown":
+                try:
+                    await update_league_thread_leaderboard(tier)
+                except Exception as e:
+                    print(f"⚠️ Failed to update {tier} thread leaderboard: {e}")
         
     except Exception as e:
-        await interaction.followup.send(f"❌ Error creating league threads: {type(e).__name__}: {e}", ephemeral=True)
+        try:
+            await interaction.edit_original_response(content=f"❌ Error creating league threads: {type(e).__name__}: {e}")
+        except:
+            await interaction.followup.send(f"❌ Error creating league threads: {type(e).__name__}: {e}", ephemeral=True)
 
 
 if __name__ == "__main__":

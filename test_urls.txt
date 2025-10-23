@@ -1,0 +1,22 @@
+Bo3 Test URLs for Discord /submit command
+
+**Bo3 Match 1: McDontCare vs RetroChannel214 (3-0)**
+https://api.bar-rts.com/replays/ebbc66684188e318e8b4b69f9dada6d7
+https://api.bar-rts.com/replays/a0be69686cc5a7b274da14542b496db4  
+https://api.bar-rts.com/replays/c3c46a68ef3e491040154d98ada3821c
+
+**Bo3 Match 2: Brogle vs pickled_meepers (2-1)**
+https://api.bar-rts.com/replays/18584268b36b871ab3fb7db8da738d32
+https://api.bar-rts.com/replays/ffa144683359373f45406939bbdc32d5
+https://api.bar-rts.com/replays/545c466839578ebeb695067ff8d84eb5
+
+**Bo3 Match 3: Legend1122 vs runforeal (2-1, closer in time - 12.2 hours)**
+https://api.bar-rts.com/replays/d0a963681020024c712e6b79368841ff
+https://api.bar-rts.com/replays/61c663688d284f254e77c83de97a7a51
+https://api.bar-rts.com/replays/a8556468c9a0e72b549e144b4a46bfb3
+
+Instructions:
+1. Copy each URL individually 
+2. Paste into Discord: /submit <URL>
+3. Test with different skill levels if needed
+4. Mix wins/losses to test leaderboard logic

@@ -211,5 +211,48 @@
         ]
       }
     ]
+  },
+  "kosmiss": {
+    "player": "kosmiss",
+    "score": 214.5,
+    "wins": 1,
+    "losses": 0,
+    "best_defeated_mu": 13.5,
+    "matches": [
+      {
+        "ts": "2025-06-07T11:46:13.000Z",
+        "type": "bo3_win",
+        "opp": "Firezar",
+        "winner_mu": 13.47,
+        "loser_mu": 13.5,
+        "gain": 14.5,
+        "ids": [
+          "d5863f68d1c2e8d042fb0a1b99507cf4",
+          "22a33f688108cfe2e0132513a601ea4e",
+          "852644689247f8145bb10d14db6d9924"
+        ]
+      }
+    ]
+  },
+  "Firezar": {
+    "player": "Firezar",
+    "score": 200.0,
+    "wins": 0,
+    "losses": 1,
+    "best_defeated_mu": null,
+    "matches": [
+      {
+        "ts": "2025-06-07T11:46:13.000Z",
+        "type": "bo3_loss",
+        "opp": "kosmiss",
+        "winner_mu": 13.47,
+        "loser_mu": 13.5,
+        "ids": [
+          "d5863f68d1c2e8d042fb0a1b99507cf4",
+          "22a33f688108cfe2e0132513a601ea4e",
+          "852644689247f8145bb10d14db6d9924"
+        ]
+      }
+    ]
   }
 }

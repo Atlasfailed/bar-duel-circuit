@@ -1,1 +1,1 @@
-# bar-league
+# BAR Duel Circuit
