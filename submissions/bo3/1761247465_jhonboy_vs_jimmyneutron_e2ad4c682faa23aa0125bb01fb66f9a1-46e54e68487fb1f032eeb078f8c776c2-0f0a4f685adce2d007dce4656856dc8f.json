@@ -1,0 +1,128 @@
+{
+  "type": "best_of_3",
+  "players": [
+    "jhonboy",
+    "jimmyneutron"
+  ],
+  "matches": [
+    {
+      "id": "e2ad4c682faa23aa0125bb01fb66f9a1",
+      "mapname": "Full Metal Plate 1.7",
+      "preset": "duel",
+      "duration_s": 5995,
+      "duration_str": "1:39:55.234000",
+      "players": [
+        {
+          "id": 12006475,
+          "playerId": 0,
+          "name": "jhonboy",
+          "countryCode": "US",
+          "rank": 2,
+          "skillUncertainty": 8.33,
+          "skill": 16.67
+        },
+        {
+          "id": 12006474,
+          "playerId": 1,
+          "name": "jimmyneutron",
+          "countryCode": "US",
+          "rank": 1,
+          "skillUncertainty": 8.33,
+          "skill": 16.67
+        }
+      ],
+      "winner": "jimmyneutron",
+      "verified_ranked": true,
+      "replay_url": "https://api.bar-rts.com/replays/e2ad4c682faa23aa0125bb01fb66f9a1",
+      "startTime": "2025-06-13T23:01:54.000Z",
+      "diagnostics": {
+        "host_numplayers": "2",
+        "hasBots": false,
+        "spectators": 0
+      }
+    },
+    {
+      "id": "46e54e68487fb1f032eeb078f8c776c2",
+      "mapname": "Full Metal Plate 1.7",
+      "preset": "duel",
+      "duration_s": 5768,
+      "duration_str": "1:36:08.534000",
+      "players": [
+        {
+          "id": 12055954,
+          "playerId": 0,
+          "name": "jhonboy",
+          "countryCode": "US",
+          "rank": 2,
+          "skillUncertainty": 8.33,
+          "skill": 16.67
+        },
+        {
+          "id": 12055953,
+          "playerId": 1,
+          "name": "jimmyneutron",
+          "countryCode": "US",
+          "rank": 2,
+          "skillUncertainty": 8.33,
+          "skill": 16.67
+        }
+      ],
+      "winner": "jimmyneutron",
+      "verified_ranked": true,
+      "replay_url": "https://api.bar-rts.com/replays/46e54e68487fb1f032eeb078f8c776c2",
+      "startTime": "2025-06-15T15:22:46.000Z",
+      "diagnostics": {
+        "host_numplayers": "2",
+        "hasBots": false,
+        "spectators": 0
+      }
+    },
+    {
+      "id": "0f0a4f685adce2d007dce4656856dc8f",
+      "mapname": "Full Metal Plate 1.7",
+      "preset": "duel",
+      "duration_s": 13373,
+      "duration_str": "3:42:53.868000",
+      "players": [
+        {
+          "id": 12064680,
+          "playerId": 0,
+          "name": "jhonboy",
+          "countryCode": "US",
+          "rank": 2,
+          "skillUncertainty": 8.33,
+          "skill": 16.67
+        },
+        {
+          "id": 12064679,
+          "playerId": 1,
+          "name": "jimmyneutron",
+          "countryCode": "US",
+          "rank": 2,
+          "skillUncertainty": 8.33,
+          "skill": 16.67
+        }
+      ],
+      "winner": "jhonboy",
+      "verified_ranked": true,
+      "replay_url": "https://api.bar-rts.com/replays/0f0a4f685adce2d007dce4656856dc8f",
+      "startTime": "2025-06-15T17:59:43.000Z",
+      "diagnostics": {
+        "host_numplayers": "2",
+        "hasBots": false,
+        "spectators": 0
+      }
+    }
+  ],
+  "result": {
+    "total_games": 3,
+    "wins": {
+      "jimmyneutron": 2,
+      "jhonboy": 1
+    },
+    "series_winner": "jimmyneutron",
+    "valid_best_of_3": true
+  },
+  "created_by": "atlasfailed",
+  "created_at": "2025-10-23T19:24:24.778195+00:00"
+}
